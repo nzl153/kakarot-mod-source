@@ -6,6 +6,7 @@ using KakarotMod.KakarotCode.Config;
 using KakarotMod.KakarotCode.Extensions;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Multiplayer.Game;
+using MegaCrit.Sts2.Core.Multiplayer.Game.Lobby;
 using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
 using MegaCrit.Sts2.Core.Nodes.Screens.CharacterSelect;
 using KakarotCharacter = KakarotMod.KakarotCode.Characters.Kakarot;
@@ -31,8 +32,11 @@ public static class KakarotGravityCharacterSelectPatch
         yield return AccessTools.Method(typeof(NCharacterSelectScreen), "AfterInitialized");
     }
 
+    private static NCharacterSelectScreen _screen;
+
     public static void Postfix(NCharacterSelectScreen __instance)
     {
+        _screen = __instance;
         if (__instance.HasMeta(UnavailableKey))
         {
             return;
@@ -51,6 +55,19 @@ public static class KakarotGravityCharacterSelectPatch
         if (panel.Visible)
         {
             Refresh(panel);
+        }
+    }
+
+    // BaseLib 的自定义选人入口不走 SelectCharacter，直接改大厅角色，所以在这里也刷新一次。
+    [HarmonyPatch(typeof(StartRunLobby), nameof(StartRunLobby.SetLocalCharacter))]
+    private static class LobbyCharacterChangedPatch
+    {
+        private static void Postfix(StartRunLobby __instance)
+        {
+            if (_screen != null && GodotObject.IsInstanceValid(_screen) && _screen.Lobby == __instance)
+            {
+                KakarotGravityCharacterSelectPatch.Postfix(_screen);
+            }
         }
     }
 
