@@ -11,8 +11,8 @@ public sealed partial class KakarotNimbusTrail : Node2D
 
     private const float PuffSpacing = 20f;
     private const float Teleport = 300f;
-    private const float PuffLife = 0.55f;
-    private const int StreakPoints = 16;
+    private const float PuffLife = 0.37f;
+    private const int StreakPoints = 11;
     private const float PuffAlpha = 0.72f;
 
     private static readonly Gradient StreakFade = new()

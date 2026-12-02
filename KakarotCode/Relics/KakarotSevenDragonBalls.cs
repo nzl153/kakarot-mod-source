@@ -14,6 +14,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Saves;
+using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.Core.Saves.Runs;
 using MegaCrit.Sts2.Core.ValueProps;
 
@@ -156,8 +157,11 @@ public sealed class KakarotSevenDragonBalls : KakarotRelic
             && cardSource?.Owner == Owner && cardSource.Tags.Contains(CardTag.Defend)
             ? ModelDb.Card<KakarotWishSuperBasics>().DynamicVars["Multiplier"].BaseValue : 1m;
 
+    // 第一幕开局若有先古事件，选择挪到先古结束后（见 KakarotDragonBallAncientProceedPatch），
+    // 不然先古自己的选择界面会把这里的界面关掉，开局直接崩。
     public override Task AfterActEntered() => Owner.RunState.CurrentActIndex == 0
-        ? EnsureAllSetsSelected() : Task.CompletedTask;
+        && Owner.RunState.CurrentRoom is not null and not EventRoom { CanonicalEvent: AncientEventModel }
+            ? EnsureAllSetsSelected() : Task.CompletedTask;
 
     public override Task BeforeCombatStart()
     {
@@ -165,7 +169,11 @@ public sealed class KakarotSevenDragonBalls : KakarotRelic
         return EnsureAllSetsSelected();
     }
 
-    private Task EnsureAllSetsSelected()
+    internal static bool AnySetPending(RunState state) => state.Players
+        .Select(player => player.GetRelic<KakarotSevenDragonBalls>())
+        .Any(relic => relic is { SelectedSet: KakarotDragonBallSet.None });
+
+    internal Task EnsureAllSetsSelected()
     {
         // 先按玩家顺序预留所有选择，避免远端等待时本地先古选牌抢占选择编号。
         var tasks = Owner.RunState.Players.Select(player => player.GetRelic<KakarotSevenDragonBalls>())
@@ -180,7 +188,23 @@ public sealed class KakarotSevenDragonBalls : KakarotRelic
             return Task.CompletedTask;
         }
 
-        return _selectionTask ??= KakarotDragonBallSelection.Choose(this);
+        return _selectionTask ??= ChooseSet();
+    }
+
+    private async Task ChooseSet()
+    {
+        try
+        {
+            await KakarotDragonBallSelection.Choose(this);
+        }
+        finally
+        {
+            // 界面被别的流程关掉时清掉缓存，下次（开战前）重新弹
+            if (SelectedSet == KakarotDragonBallSet.None)
+            {
+                _selectionTask = null;
+            }
+        }
     }
 
     public void SelectSet(KakarotDragonBallSet selectedSet)

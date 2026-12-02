@@ -1,6 +1,8 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using BaseLib.Abstracts;
+using KakarotMod.KakarotCode.Characters;
+using KakarotMod.KakarotCode.Characters.Fx;
 using KakarotMod.KakarotCode.Powers;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -72,9 +74,12 @@ public class KakarotDestruction() : KakarotCard(3, CardType.Attack, CardRarity.T
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromKakarotCard(this, cardPlay).Targeting(cardPlay.Target)
-            // 不挂原版命中特效：破坏有自己的紫色抹除演出（KakarotCombatPresentation），
-            // 叠上 vfx_heavy_blunt 会在紫球中间多出一个原版重击图形。
-            // HitVfx 为 null 时引擎直接跳过，不需要传空串。
+            // 站着伸掌宣告，伤害等演出收紧到命中那一下再结算。
+            .BeforeDamage(async () =>
+            {
+                KakarotCombatPresentation.PlayDestruction(Owner, cardPlay);
+                await Cmd.Wait(KakarotDestructionFx.ImpactSeconds);
+            })
             .Execute(choiceContext);
         await KakarotPowerCmd.Apply<VulnerablePower>(choiceContext, cardPlay.Target, DynamicVars.Vulnerable.BaseValue, Owner.Creature, this);
         await KakarotPowerCmd.Apply<DarkShacklesPower>(choiceContext, cardPlay.Target, DynamicVars["StrengthLoss"].BaseValue, Owner.Creature, this);

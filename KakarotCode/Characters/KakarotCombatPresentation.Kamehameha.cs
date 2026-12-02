@@ -113,7 +113,7 @@ public static partial class KakarotCombatPresentation
     private const float KamehamehaBeamTextureThicknessScale = 0.18f;
 
     // Reentrant casts retain the first texture until the final pose timer restores it.
-    private static void TrySwapToKamehamehaPose(Creature creature, Sprite2D staticModel)
+    private static void TrySwapToKamehamehaPose(Creature creature, Sprite2D staticModel, float durationSeconds = KamehamehaPoseDurationSeconds)
     {
         try
         {
@@ -153,7 +153,7 @@ public static partial class KakarotCombatPresentation
             var tree = staticModel.GetTree();
             if (tree != null)
             {
-                tree.CreateTimer(KamehamehaPoseDurationSeconds).Timeout += () =>
+                tree.CreateTimer(durationSeconds).Timeout += () =>
                 {
                     if (IsCurrentPose(id, serial))
                     {

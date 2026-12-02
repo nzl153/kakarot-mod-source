@@ -197,7 +197,9 @@ public static partial class KakarotCombatPresentation
                 // 残像拳本体留在原地变淡，出拳的是敌人身边的残像。
                 var isAfterimage = string.Equals(cardEntryId, AfterimageFistCardId, StringComparison.OrdinalIgnoreCase);
                 var isStandingStrike = IsStandingStrike(cardEntryId);
-                if (!isSpiritBomb && !isEyeBeam && !isAfterimage && !isStandingStrike)
+                // 破坏站着伸掌，演出由卡牌 BeforeDamage 调起（PlayDestruction）。
+                var isDestruction = string.Equals(cardEntryId, DestructionCardId, StringComparison.OrdinalIgnoreCase);
+                if (!isSpiritBomb && !isEyeBeam && !isAfterimage && !isStandingStrike && !isDestruction)
                 {
                     PlayWindupTween(staticModel, repeatCount, windupRest.Pos, windupRest.Scale, windupScaleMultiplier);
                 }
@@ -232,6 +234,9 @@ public static partial class KakarotCombatPresentation
                 else if (isStandingStrike && TryPlayStandingStrike(player, cardPlay, cardEntryId, visualsRoot, staticModel))
                 {
                 }
+                else if (isDestruction)
+                {
+                }
                 else if (isAfterimage)
                 {
                     PlaySfx(visualsRoot, AttackSfxNodeName, AttackSfxPath, -4f, true);
@@ -255,11 +260,6 @@ public static partial class KakarotCombatPresentation
                     if (!string.IsNullOrWhiteSpace(cardEntryId) && ShenronWishDragonCardIds.Contains(cardEntryId))
                     {
                         TryPlayDragonFistVfx(player, cardPlay, visualsRoot, staticModel, ShenronWishDragonTint);
-                    }
-
-                    if (string.Equals(cardEntryId, DestructionCardId, StringComparison.OrdinalIgnoreCase))
-                    {
-                        TryPlayDestructionVfx(player, cardPlay, visualsRoot, staticModel);
                     }
 
                     // 自爆的炸点在自己身上，所以走这里而不是 WithHitVfxNode。
