@@ -10,6 +10,7 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Nodes.Vfx.Utilities;
+using KakarotMod.KakarotCode.Characters.Fx;
 
 namespace KakarotMod.KakarotCode.Characters;
 
@@ -42,72 +43,87 @@ public static partial class KakarotCombatPresentation
     // 每段命中位置递进，靠这个计数器实现（纯表现层，不进同步状态）。
     private static int _wolfFangHitIndex;
 
-    // 残像拳：每段命中留一道拳风。段数由 energyX 决定，只能走逐段回调。
+    // 本体隐身的计时：每段命中顺延，最后一段打完 0.35 秒后显形。
+    private static int _afterimageVanishSerial;
+
+    private const float AfterimageReappearDelay = 0.35f;
+
+    private static Color? AfterimageTint(Creature creature)
+    {
+        var form = KakarotAuraFormResolver.ResolveCurrent(creature);
+        return form == KakarotAuraForm.Base ? null : KakarotAuraConfig.GetPalette(form).Primary;
+    }
+
+    // 残像拳出牌：本体原地留残影、变淡。
+    private static void BeginAfterimageVanish(Creature caster, Sprite2D staticModel)
+    {
+        _afterimageCaster = caster;
+        _afterimageCasterModel = staticModel;
+        _afterimageHitIndex = 0;
+        if (staticModel.GetParent() is Node2D layer)
+        {
+            KakarotAfterimageFx.LeaveGhost(layer, staticModel, AfterimageTint(caster));
+        }
+
+        staticModel.CreateTween().TweenProperty(staticModel, "modulate:a", 0.28f, 0.06f);
+        ScheduleAfterimageReappear(staticModel, AfterimageReappearDelay + 0.4f);
+    }
+
+    private static void ScheduleAfterimageReappear(Sprite2D staticModel, float delay)
+    {
+        var tree = staticModel.GetTree();
+        if (tree == null)
+        {
+            return;
+        }
+
+        var serial = ++_afterimageVanishSerial;
+        tree.CreateTimer(delay).Timeout += () =>
+        {
+            if (serial == _afterimageVanishSerial && GodotObject.IsInstanceValid(staticModel))
+            {
+                KakarotAfterimageFx.Reappear(staticModel, 0.1f);
+            }
+        };
+    }
+
+    // 残像拳每段命中：敌人身边闪出一个出拳残像。段数由 energyX 决定，只能走逐段回调。
     public static Node2D CreateAfterimageHitVfx(Creature enemy)
     {
         try
         {
             int index = _afterimageHitIndex++;
-
-            // 每段命中把攻击姿势续期，打完最后一段后 0.45 秒才切回站姿。
-            if (_afterimageCaster != null && GodotObject.IsInstanceValid(_afterimageCasterModel))
+            var model = _afterimageCasterModel;
+            if (_afterimageCaster == null || !GodotObject.IsInstanceValid(model)
+                || model.GetParent() is not Node2D layer || !TryGetCreatureChestWorld(enemy, out Vector2 chestWorld))
             {
-                TrySwapToPose(
-                    _afterimageCaster,
-                    _afterimageCasterModel,
-                    KakarotFormVisuals.ResolveAttackPosePath(_afterimageCaster),
-                    0.45f);
+                return null;
             }
 
-            var holder = new Node2D { Name = "KakarotAfterimageFx", ZIndex = 31 };
-
-            if (TryGetCreatureChestWorld(enemy, out Vector2 chestWorld))
-            {
-                holder.TreeEntered += () =>
-                {
-                    if (GodotObject.IsInstanceValid(holder))
-                    {
-                        holder.GlobalPosition = chestWorld;
-                    }
-                };
-            }
-
-            // 角度与高度逐段交替，读起来像连打而不是同一道风重复播放。
-            float angle = Mathf.DegToRad(index % 2 == 0 ? -22f : 18f);
-            float offsetY = -30f + (index % 3) * 26f;
-
-            var streak = new Sprite2D
-            {
-                Texture = CreateStreakTexture(),
-                Centered = true,
-                Material = CreateAdditiveMaterial(),
-                Modulate = new Color(0.92f, 0.96f, 1f, 0.75f),
-                Scale = new Vector2(1.5f, 0.9f),
-                Position = new Vector2(-40f, offsetY),
-                Rotation = angle,
-            };
-            holder.AddChild(streak);
-
-            var tween = holder.CreateTween();
-            tween.SetParallel(true);
-            tween.TweenProperty(streak, "position", new Vector2(46f, offsetY), 0.16)
-                .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
-            tween.TweenProperty(streak, "modulate:a", 0f, 0.18);
-            tween.Chain().TweenCallback(Callable.From(() =>
-            {
-                if (GodotObject.IsInstanceValid(holder))
-                {
-                    holder.QueueFree();
-                }
-            }));
-
-            return holder;
+            var posePath = KakarotFormVisuals.ResolveAttackPosePath(_afterimageCaster);
+            var pose = posePath != null ? ResourceLoader.Load<Texture2D>(posePath) : model.Texture;
+            var height = model.Texture.GetHeight() * model.GlobalScale.Y;
+            KakarotAfterimageFx.Strike(layer, pose, model.GlobalScale, height, chestWorld, GetCreatureHalfWidth(enemy), index, layer.ToGlobal(KakarotFormVisuals.GetRestTransform(_afterimageCaster).Pos).Y, AfterimageTint(_afterimageCaster));
+            PlayImpactFeedback(ShakeStrength.VeryWeak, ShakeDuration.Short, hitStop: false);
+            ScheduleAfterimageReappear(model, AfterimageReappearDelay);
+            return null;
         }
         catch (Exception ex)
         {
             GD.PrintErr($"[Kakarot][Vfx] Afterimage vfx failed: {ex}");
             return null;
         }
+    }
+
+    private static float GetCreatureHalfWidth(Creature creature)
+    {
+        var enemyStatic = NCombatRoom.Instance?.GetCreatureNode(creature)?.Visuals?.GetNodeOrNull<Sprite2D>("StaticModel");
+        if (enemyStatic?.Texture == null)
+        {
+            return 90f;
+        }
+
+        return enemyStatic.GetRect().Size.X * Mathf.Abs(enemyStatic.GlobalScale.X) * 0.5f;
     }
 
     // 狼牙风风拳每一段命中生成一个狼头残影。

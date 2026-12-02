@@ -4,6 +4,7 @@ using Godot;
 using KakarotMod.KakarotCode.Cards.Basic;
 using KakarotMod.KakarotCode.Cards.Common;
 using KakarotMod.KakarotCode.Extensions;
+using KakarotMod.KakarotCode.Patches;
 using KakarotMod.KakarotCode.Relics;
 using MegaCrit.Sts2.Core.Assets;
 using MegaCrit.Sts2.Core.Entities.Characters;
@@ -56,6 +57,8 @@ public class Kakarot : PlaceholderCharacterModel
 
     public override string CustomVisualPath => "res://Kakarot/Scenes/KakarotVisual.tscn";
     public override string CustomCharacterSelectBg => "res://Kakarot/Scenes/CharSelect/KakarotCharSelectBg.tscn";
+    public override string CustomTrailPath => KakarotNimbusTrailPatch.ScenePath;
+    public override Color EnergyLabelOutlineColor => new("6b1d06");
 
     public override string CustomIconTexturePath => "character_icon_char_name.png".CharacterUiPath();
     public override Control CustomIcon

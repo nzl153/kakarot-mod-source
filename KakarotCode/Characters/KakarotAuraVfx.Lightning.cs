@@ -51,10 +51,10 @@ internal sealed partial class KakarotAuraVfx : Node2D
                 KakarotAuraConfig.LightningCoreWidth * KakarotAuraConfig.LightningBranchWidthScale,
                 additiveMaterial);
 
-            AddChild(mainGlow);
-            AddChild(mainCore);
-            AddChild(branchGlow);
-            AddChild(branchCore);
+            _frontRoot.AddChild(mainGlow);
+            _frontRoot.AddChild(mainCore);
+            _frontRoot.AddChild(branchGlow);
+            _frontRoot.AddChild(branchCore);
             _lightningBolts[index] = new LightningBolt(mainGlow, mainCore, branchGlow, branchCore);
         }
     }
@@ -66,7 +66,6 @@ internal sealed partial class KakarotAuraVfx : Node2D
         new()
         {
             Name = name,
-            ZIndex = KakarotAuraConfig.LightningZIndex,
             Width = width,
             JointMode = Line2D.LineJointMode.Round,
             BeginCapMode = Line2D.LineCapMode.Round,

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using KakarotMod.KakarotCode.Characters.Fx;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -31,9 +32,40 @@ public static partial class KakarotCombatPresentation
 
     private const float SpiritBombGatherSeconds = 1.05f;
 
+    // 后仰 + 前甩 + 飞行合计 0.44s，加汇聚正好 1.49s；改这里要同步卡牌里的 spiritBombImpactDelay。
+    private const float SpiritBombWindupSeconds = 0.16f;
+
+    private const float SpiritBombSweepSeconds = 0.06f;
+
+    private const float SpiritBombFlightSeconds = 0.22f;
+
+    private const float SpiritBombAftermathSeconds = 0.45f;
+
     private const float SpiritBombMoteMinRadius = 620f;
 
     private const float SpiritBombMoteMaxRadius = 1250f;
+
+    public static void TryPlaySpiritBomb(Player player, CardPlay cardPlay)
+    {
+        try
+        {
+            if (player?.Creature == null || !IsKakarot(player.Creature))
+            {
+                return;
+            }
+
+            var visualsRoot = NCombatRoom.Instance?.GetCreatureNode(player.Creature)?.Visuals;
+            var staticModel = visualsRoot?.GetNodeOrNull<Sprite2D>("StaticModel");
+            if (staticModel != null)
+            {
+                PlaySpiritBombVfx(player, cardPlay, visualsRoot, staticModel);
+            }
+        }
+        catch (Exception ex)
+        {
+            GD.PrintErr($"[Kakarot][Vfx] Spirit bomb failed: {ex}");
+        }
+    }
 
     private static void PlaySpiritBombVfx(Player player, CardPlay cardPlay, Node visualsRoot, Sprite2D staticModel)
     {
@@ -77,7 +109,8 @@ public static partial class KakarotCombatPresentation
 
             // 举手贯穿「汇聚+成型」，投掷瞬间换成下挥，整段结束才复原成站姿。
             const float spiritBombPoseSeconds =
-                SpiritBombGatherSeconds + 0.18f + 0.26f + 0.45f;
+                SpiritBombGatherSeconds + SpiritBombWindupSeconds + SpiritBombSweepSeconds
+                + SpiritBombFlightSeconds + SpiritBombAftermathSeconds;
             TrySwapToPose(player.Creature, staticModel, SpiritBombRaisePosePath, spiritBombPoseSeconds);
 
             var tween = holder.CreateTween();
@@ -90,13 +123,26 @@ public static partial class KakarotCombatPresentation
             tween.Parallel().TweenProperty(core, "scale", new Vector2(2.5f, 2.5f), SpiritBombGatherSeconds)
                 .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.In);
 
-            // ② 成型停顿 + 预备动作：身体先后拉蓄力，再甩出去
+            // ② 后仰再前甩，球跟着手走
+            float dir = staticModel.FlipH ? -1f : 1f;
             tween.TweenCallback(Callable.From(() => PlaySpiritBombThrowMotion(player.Creature, staticModel)));
-            tween.TweenInterval(0.18);
-
-            // ③ 投掷
-            tween.TweenProperty(holder, "global_position", impactWorld, 0.26)
+            tween.TweenProperty(holder, "global_position", gatherWorld + new Vector2(-40f * dir, -4f), SpiritBombWindupSeconds)
+                .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.Out);
+            var releaseWorld = gatherWorld + new Vector2(64f * dir, 14f);
+            tween.TweenProperty(holder, "global_position", releaseWorld, SpiritBombSweepSeconds)
                 .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+
+            // ③ 投掷：和推掌同一帧出手，起步就有速度
+            tween.TweenCallback(Callable.From(() =>
+            {
+                holder.GlobalRotation = (impactWorld - releaseWorld).Angle();
+                holder.GlobalScale = new Vector2(1.14f, 0.92f);
+            }));
+            tween.TweenMethod(
+                Callable.From<float>(p => holder.GlobalPosition = releaseWorld.Lerp(impactWorld, Mathf.Pow(p, 1.3f))),
+                0f,
+                1f,
+                SpiritBombFlightSeconds);
 
             // ④ 扩散
             tween.TweenCallback(Callable.From(() =>
@@ -106,7 +152,7 @@ public static partial class KakarotCombatPresentation
                 PlayImpactFeedback(ShakeStrength.Strong, ShakeDuration.Normal, hitStop: true);
                 SpawnRadialBurst(anchor, impactWorld, 7.0f, 0.5f);
             }));
-            tween.TweenInterval(0.45);
+            tween.TweenInterval(SpiritBombAftermathSeconds);
             tween.TweenCallback(Callable.From(() =>
             {
                 if (GodotObject.IsInstanceValid(holder))
@@ -121,8 +167,8 @@ public static partial class KakarotCombatPresentation
         }
     }
 
-    // 甩出去的力量感：后拉蓄力 → 前冲甩出 → 回稳。贴图切换卡在"甩出"那一帧，
-    // 这样人眼看到的是一个连续动作，而不是一次生硬的换图。
+    // 举手图和推掌图之间没有中间帧：绕脚底后仰→前甩，甩到最前那一帧硬切推掌图，
+    // 推掌图再从后仰角度接着转正，前后旋转方向连成一条弧。
     private static void PlaySpiritBombThrowMotion(Creature creature, Sprite2D staticModel)
     {
         try
@@ -135,33 +181,70 @@ public static partial class KakarotCombatPresentation
             var rest = KakarotFormVisuals.GetRestTransform(creature);
             float dir = staticModel.FlipH ? -1f : 1f;
 
+            var id = staticModel.GetInstanceId();
+            StopIdle(staticModel);
+            if (ActiveTweens.TryGetValue(id, out var running) && GodotObject.IsInstanceValid(running))
+            {
+                running.Kill();
+            }
+
+            staticModel.Scale = rest.Scale;
+
+            void Pose(float leanDegrees, float shift)
+            {
+                float lean = Mathf.DegToRad(leanDegrees) * dir;
+                var feet = new Vector2(rest.Pos.X, 0f);
+                staticModel.Rotation = lean;
+                staticModel.Position = feet + (rest.Pos - feet).Rotated(lean) + new Vector2(shift * dir, 0f);
+            }
+
             var motion = staticModel.CreateTween();
             motion.SetParallel(false);
+            motion.SetPauseMode(Tween.TweenPauseMode.Process);
 
-            // 后拉：跟成型停顿同长，玩家看到球定住的同时人在蓄力
-            motion.TweenProperty(staticModel, "position", rest.Pos + new Vector2(-14f * dir, 0f), 0.18)
+            motion.TweenMethod(Callable.From<float>(p => Pose(-7f * p, -12f * p)), 0f, 1f, SpiritBombWindupSeconds)
                 .SetTrans(Tween.TransitionType.Sine)
                 .SetEase(Tween.EaseType.Out);
+
+            motion.TweenMethod(
+                    Callable.From<float>(p => Pose(Mathf.Lerp(-7f, 12f, p), Mathf.Lerp(-12f, 8f, p))),
+                    0f,
+                    1f,
+                    SpiritBombSweepSeconds)
+                .SetTrans(Tween.TransitionType.Quad)
+                .SetEase(Tween.EaseType.In);
 
             motion.TweenCallback(Callable.From(() =>
             {
                 var throwTex = ResourceLoader.Load<Texture2D>(SpiritBombThrowPosePath);
-                if (throwTex != null && GodotObject.IsInstanceValid(staticModel))
+                if (throwTex != null)
                 {
                     // 只换贴图，不动复原簿记——原始站姿已由 TrySwapToPose 记下。
-                    CrossfadeTexture(staticModel, throwTex, PoseCrossfadeSeconds);
+                    staticModel.Texture = throwTex;
                 }
             }));
 
-            // 甩出：快、带一点过冲
-            motion.TweenProperty(staticModel, "position", rest.Pos + new Vector2(30f * dir, 0f), 0.09)
+            motion.TweenMethod(
+                    Callable.From<float>(p => Pose(Mathf.Lerp(-10f, 0f, p), Mathf.Lerp(8f, 32f, p))),
+                    0f,
+                    1f,
+                    0.11f)
                 .SetTrans(Tween.TransitionType.Back)
                 .SetEase(Tween.EaseType.Out);
 
-            // 回稳：慢，收住余韵
-            motion.TweenProperty(staticModel, "position", rest.Pos, 0.34)
+            motion.TweenMethod(Callable.From<float>(p => Pose(0f, 32f * (1f - p))), 0f, 1f, 0.34f)
                 .SetTrans(Tween.TransitionType.Sine)
                 .SetEase(Tween.EaseType.Out);
+
+            motion.Finished += () =>
+            {
+                staticModel.Rotation = 0f;
+                staticModel.Position = rest.Pos;
+                ActiveTweens.Remove(id);
+                StartIdleBreathing(staticModel, rest.Pos, rest.Scale);
+            };
+
+            ActiveTweens[id] = motion;
         }
         catch (Exception ex)
         {

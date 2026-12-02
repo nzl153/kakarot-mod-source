@@ -9,7 +9,8 @@ namespace KakarotMod.KakarotCode.Patches;
 [HarmonyPatch(typeof(NCard), "Reload")]
 public static class KakarotCardStarIconPatch
 {
-    private const string EnergyIcon = "res://images/packed/sprite_fonts/kakarot_energy_icon.png";
+    // 卡牌费用用 256 的小四星龙珠；24px 的字体图标放大到卡上会糊。
+    private const string EnergyIcon = "res://images/ui/combat/kakarot_card_energy.png";
     private const string DefaultStarIcon = "res://images/packed/sprite_fonts/star_icon.png";
     private const string Star1 = "res://images/ui/combat/kakarot_energy_star.png";
     private const string Star2 = "res://images/ui/combat/kakarot_energy_star_layer_2.png";

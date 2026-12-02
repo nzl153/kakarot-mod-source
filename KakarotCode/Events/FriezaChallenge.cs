@@ -42,6 +42,7 @@ public sealed class FriezaChallenge : CustomEventModel
 
     public override Task Resume(AbstractRoom room)
     {
+        MarkVisited();
         SetEventState(
             L10NLookup($"{Id.Entry}.pages.VICTORY.description"),
             [
@@ -85,7 +86,14 @@ public sealed class FriezaChallenge : CustomEventModel
 
     private Task DeclineChallenge()
     {
+        MarkVisited();
         return ScheduleEnterArchitect();
+    }
+
+    // 打赢或拒绝时才记录，战斗中途读档仍能重新进入；两处在联机各端都会执行。
+    private void MarkVisited()
+    {
+        RunManager.Instance.DebugOnlyGetState()?.AddVisitedEvent(this);
     }
 
     private Task ScheduleEnterArchitect()

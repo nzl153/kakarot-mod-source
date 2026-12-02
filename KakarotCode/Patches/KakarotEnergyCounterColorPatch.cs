@@ -1,6 +1,6 @@
-using System;
-using System.Collections.Generic;
+﻿using System;
 using Godot;
+using KakarotMod.KakarotCode.Characters.Fx;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.HoverTips;
@@ -12,9 +12,8 @@ namespace KakarotMod.KakarotCode.Patches;
 [HarmonyPatch(typeof(NEnergyCounter), "_Ready")]
 public static class KakarotEnergyCounterColorPatch
 {
-    private static readonly Color OrbTint = new("f3c44f");
-    private static readonly Color OrbTintDim = new("c79a31");
-    private static readonly Color OutlineTint = new("7a4f12");
+    // 能量球是四星龙珠，贴图自带颜色，不再整体染金。
+    private static readonly Color BurstTint = new("ffb347");
 
     private const string Orb1 = "res://images/ui/combat/energy_counters/kakarot/kakarot_orb_layer_1.png";
     private const string Orb2 = "res://images/ui/combat/energy_counters/kakarot/kakarot_orb_layer_2.png";
@@ -32,29 +31,19 @@ public static class KakarotEnergyCounterColorPatch
                 return;
             }
 
-            var layers = __instance.GetNodeOrNull<Control>("%Layers");
-            var rotationLayers = __instance.GetNodeOrNull<Control>("%RotationLayers");
-            var label = __instance.GetNodeOrNull<Label>("Label");
             var backParticles = __instance.GetNodeOrNull<CpuParticles2D>("%BurstBack");
             var frontParticles = __instance.GetNodeOrNull<CpuParticles2D>("%BurstFront");
 
             ForceReplaceEnergyCounterTextures(__instance);
-            TintTree(layers, OrbTint, OrbTintDim);
-            TintTree(rotationLayers, OrbTint, OrbTintDim);
-
-            if (label != null)
-            {
-                label.AddThemeColorOverride("font_outline_color", OutlineTint);
-            }
 
             if (backParticles != null)
             {
-                backParticles.Color = OrbTint;
+                backParticles.Color = BurstTint;
             }
 
             if (frontParticles != null)
             {
-                frontParticles.Color = OrbTint;
+                frontParticles.Color = BurstTint;
             }
         }
         catch
@@ -66,30 +55,6 @@ public static class KakarotEnergyCounterColorPatch
     {
         var id = p?.Character?.Id.Entry;
         return !string.IsNullOrWhiteSpace(id) && id.Contains("kakarot", StringComparison.OrdinalIgnoreCase);
-    }
-
-    private static void TintTree(Node root, Color normalTint, Color dimTint)
-    {
-        if (root == null)
-        {
-            return;
-        }
-
-        var stack = new Stack<Node>();
-        stack.Push(root);
-        while (stack.Count > 0)
-        {
-            var node = stack.Pop();
-            if (node is CanvasItem ci)
-            {
-                ci.Modulate = node.Name.ToString().Contains("Rotation", StringComparison.OrdinalIgnoreCase) ? dimTint : normalTint;
-            }
-
-            foreach (Node child in node.GetChildren())
-            {
-                stack.Push(child);
-            }
-        }
     }
 
     private static void ForceReplaceEnergyCounterTextures(NEnergyCounter counter)
@@ -157,6 +122,42 @@ public static class KakarotStarCounterScaleRuntimePatch
             __instance.Scale = new Vector2(0.62f, 0.62f);
             __instance.Position += new Vector2(0f, 16f);
             __instance.SetMeta("kakarot_star_scaled", true);
+        }
+        catch
+        {
+        }
+    }
+}
+
+// 得气特效换成气弹聚气，原版那颗十字闪星删掉。
+[HarmonyPatch(typeof(NStarCounter), "UpdateStarCount")]
+public static class KakarotStarGainVfxPatch
+{
+    public static void Postfix(NStarCounter __instance, int oldCount, int newCount)
+    {
+        try
+        {
+            if (newCount <= oldCount)
+            {
+                return;
+            }
+
+            var player = Traverse.Create(__instance).Field("_player").GetValue<Player>();
+            var id = player?.Character?.Id.Entry;
+            if (string.IsNullOrWhiteSpace(id) || !id.Contains("kakarot", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            foreach (var child in __instance.GetChildren())
+            {
+                if (child is Node2D vfx && vfx.SceneFilePath.EndsWith("star_gain_vfx.tscn", StringComparison.OrdinalIgnoreCase))
+                {
+                    vfx.QueueFree();
+                }
+            }
+
+            KakarotKiGainFx.Play(__instance);
         }
         catch
         {

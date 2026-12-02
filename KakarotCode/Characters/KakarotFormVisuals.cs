@@ -46,6 +46,35 @@ public static class KakarotFormVisuals
 
     public static string ResolveHurtPosePath(Creature creature) => ResolvePosePath(creature, "_hurt_pose");
 
+    public static string ResolveIdleModelPath(Creature creature) => ResolveModelPath(creature);
+
+    // 聚气图逐个形态补，没有就不切，不能回退成普通形态的脸。
+    public static string ResolveChargePosePath(Creature creature)
+    {
+        if (creature == null || !IsKakarot(creature))
+        {
+            return null;
+        }
+
+        var path = ToPosePath(ResolveModelPath(creature), "_charge_pose");
+        return path != null && ResourceLoader.Exists(path) ? path : null;
+    }
+
+    // 变身用的姿势：爆发型扎马步，内敛型（超赛神、自在极意）沿用聚气姿势。马步图没补的形态先用聚气图。
+    public static string ResolveTransformPosePath(Creature creature, bool restrained)
+    {
+        if (!restrained && creature != null && IsKakarot(creature))
+        {
+            var path = ToPosePath(ResolveModelPath(creature), "_transform_pose");
+            if (path != null && ResourceLoader.Exists(path))
+            {
+                return path;
+            }
+        }
+
+        return ResolveChargePosePath(creature);
+    }
+
     // Missing form-specific poses fall back to the base pose.
     private static string ResolvePosePath(Creature creature, string suffix)
     {
@@ -142,16 +171,31 @@ public static class KakarotFormVisuals
 
             if (creature.IsDead)
             {
+                KakarotCombatPresentation.InterruptTransform(staticModel);
                 ApplyDeadVisual(staticModel);
+                return;
+            }
+
+            var selectedPath = ResolveModelPath(creature);
+            if (ResourceLoader.Exists(selectedPath)
+                && KakarotCombatPresentation.TryRetargetChargePose(creature, staticModel, selectedPath))
+            {
+                ApplyFacing(creature, staticModel);
+                KakarotAuraVfx.NotifyFormChangedDeferred(staticModel, creature);
                 return;
             }
 
             // Cancel pending pose restoration before changing form textures.
             KakarotCombatPresentation.TryRestoreFromKamehamehaPose(staticModel);
 
-            var selectedPath = ResolveModelPath(creature);
             if (!ResourceLoader.Exists(selectedPath))
             {
+                return;
+            }
+
+            if (KakarotCombatPresentation.TryHandOffToTransform(creature, staticModel, selectedPath))
+            {
+                ApplyFacing(creature, staticModel);
                 return;
             }
 
@@ -162,6 +206,7 @@ public static class KakarotFormVisuals
 
             staticModel.Visible = true;
             staticModel.Position = AlivePosition;
+            staticModel.Rotation = 0f;
             staticModel.Scale = AliveScale;
             // Match the base character layer so combat effects render above the portrait.
             staticModel.ZIndex = 0;

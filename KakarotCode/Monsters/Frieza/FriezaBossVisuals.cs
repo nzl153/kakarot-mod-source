@@ -1,4 +1,4 @@
-#nullable enable
+﻿#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,7 +14,14 @@ using KakarotMod.KakarotCode.Characters;
 
 namespace KakarotMod.KakarotCode.Monsters.Frieza;
 
-internal static class FriezaBossVisuals
+public enum FriezaHeavyMotion
+{
+    None,
+    Dash,
+    Blink,
+}
+
+internal static partial class FriezaBossVisuals
 {
     private const string SaucerTargetNodeName = "KakarotFriezaSaucerTarget";
     private const string BreathingMetaName = "KakarotFriezaBreathing";
@@ -546,12 +553,31 @@ internal static class FriezaBossVisuals
         if (sizeMultiplier < 1.5f) TryVisual(() => PlaySfx(creature, "emperor_shockwave"));
     }
 
-    public static void PlayHeavyWindup(Creature creature, bool strongest = false, string? sound = "heavy_impact")
+    public static void PlayHeavyWindup(
+        Creature creature,
+        bool strongest = false,
+        string? sound = "heavy_impact",
+        FriezaHeavyMotion motion = FriezaHeavyMotion.Dash)
     {
         TryVisual(() =>
         {
             if (sound != null) PlaySfx(creature, sound);
-            PlayAttackMotionInternal(creature, strongest ? 88f : 64f);
+            Color trail = strongest ? new Color(0.6f, 0.3f, 1f) : new Color(1f, 0.8f, 0.3f);
+            switch (motion)
+            {
+                case FriezaHeavyMotion.Dash:
+                    PlayPose(creature, FriezaPose.Strike, 0.55f);
+                    PlayDash(creature, trail, 0.28f);
+                    break;
+                case FriezaHeavyMotion.Blink:
+                    PlayPose(creature, FriezaPose.Strike, 0.6f);
+                    PlayBlink(creature, trail, 0.45f);
+                    break;
+                default:
+                    PlayAttackMotionInternal(creature, strongest ? 88f : 64f);
+                    break;
+            }
+
             NCombatRoom.Instance?.RadialBlur(VfxPosition.Left);
             NGame.Instance?.ScreenShake(
                 strongest ? ShakeStrength.Strong : ShakeStrength.Medium,
@@ -617,8 +643,17 @@ internal static class FriezaBossVisuals
     internal static Vector2 GetMuzzlePosition(Sprite2D sprite, bool secondaryHand = false)
     {
         // Art-space hand anchors; ToGlobal includes breathing, attacks and aspect-ratio scaling.
-        Vector2 local = sprite.Texture!.ResourcePath switch
+        string path = sprite.Texture!.ResourcePath;
+        Vector2 local = path switch
         {
+            // 动作图锚点：按 GPT 报的指尖/掌心/拳头比例换算成贴图中心坐标。
+            _ when path.EndsWith("_beam.png") => new Vector2(-489f, -377f),
+            _ when path.EndsWith("_cast.png") => new Vector2(-174f, -623f),
+            _ when path.EndsWith("_strike.png") => new Vector2(-462f, -43f),
+            "res://Kakarot/Images/Frieza/Poses/guldo_attack.png" => new Vector2(-256f, -123f),
+            "res://Kakarot/Images/Frieza/Poses/recoome_attack.png" => new Vector2(-369f, -92f),
+            "res://Kakarot/Images/Frieza/Poses/captain_ginyu_attack.png" => new Vector2(-501f, -230f),
+            "res://Kakarot/Images/Frieza/Poses/burter_jeice_attack.png" => new Vector2(-525f, -37f),
             "res://Kakarot/Images/Frieza/frieza_golden.png" => new Vector2(-469f, -342f),
             "res://Kakarot/Images/Frieza/frieza_black.png" => new Vector2(-471f, -365f),
             "res://Kakarot/Images/Frieza/guldo.png" => new Vector2(-386f, -202f),
@@ -627,7 +662,7 @@ internal static class FriezaBossVisuals
             "res://Kakarot/Images/Frieza/burter_jeice.png" => new Vector2(-512f, -88.5f),
             _ => new Vector2(-495f, -475f),
         };
-        if (secondaryHand && sprite.Texture.ResourcePath == "res://Kakarot/Images/Frieza/burter_jeice.png")
+        if (secondaryHand && path.Contains("burter_jeice"))
             local = new Vector2(-4f, -240.5f);
         if (sprite.FlipH) local.X = -local.X;
         if (sprite.FlipV) local.Y = -local.Y;

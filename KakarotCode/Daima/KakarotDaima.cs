@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -48,6 +48,7 @@ public static class KakarotDaima
     public static async Task Enter(Player player)
     {
         var creature = player.Creature;
+        KakarotCombatPresentation.TryPlayDaimaTransformation(creature, growUp: false);
         await KakarotUltraInstinctTriggerHelper.RemoveAllTransformPowers(creature);
 
         var stars = player.PlayerCombatState.Stars;
@@ -57,7 +58,6 @@ public static class KakarotDaima
         }
 
         await SetStage<KakarotDaimaKidPower>(creature);
-        KakarotCombatPresentation.TryPlayDaimaTransformation(creature, growUp: false);
 
         var transform = creature.CombatState.CreateCard<KakarotDaimaTransform>(player);
         await CardPileCmd.AddGeneratedCardToCombat(transform, PileType.Hand, player);

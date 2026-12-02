@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using KakarotMod.KakarotCode.Characters.Fx;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -89,6 +90,10 @@ public static partial class KakarotCombatPresentation
         ["KAKAROTMOD-KAKAROT_EIGHT_ARMED_FIST"] = 3,
         ["KAKAROTMOD-KAKAROT_AFTERIMAGE_FIST"] = 3,
         ["KAKAROTMOD-KAKAROT_DAIMA_RUYI_COMBO"] = 3,
+        // 连打类：前冲次数和命中特效的下数对上。
+        ["KAKAROTMOD-KAKAROT_MAD_FIST"] = 3,
+        ["KAKAROTMOD-KAKAROT_COMBO"] = 2,
+        ["KAKAROTMOD-KAKAROT_MONKEY_FIST"] = 2,
     };
 
     private static readonly HashSet<string> DefenseCardOverrides = new(StringComparer.OrdinalIgnoreCase)
@@ -165,6 +170,7 @@ public static partial class KakarotCombatPresentation
                 return;
             }
 
+            InterruptTransform(staticModel);
             var cardEntryId = cardPlay.Card.Id?.Entry;
             if (cardPlay.Card.Type == CardType.Attack)
             {
@@ -183,12 +189,15 @@ public static partial class KakarotCombatPresentation
                 var useKamehamehaPose = !string.IsNullOrWhiteSpace(cardEntryId)
                     && KamehamehaPoseCardIds.Contains(cardEntryId);
                 var windupScaleMultiplier = useKamehamehaPose ? KamehamehaPoseScaleMultiplier : 1f;
-                // 元气弹是"举起来蓄力再扔"，不该有近战前冲，也不该切出拳姿势。
+                // 元气弹不前冲也不切出拳姿势；演出等 OnPlay 解除形态后再起，否则举手会被换形态冲掉。
                 var isSpiritBomb = string.Equals(cardEntryId, SpiritBombCardId, StringComparison.OrdinalIgnoreCase);
                 // 眼射线站着放，不前冲也不切姿势，不然眼睛位置对不上立绘。
                 var isAncientEyeBeam = string.Equals(cardEntryId, AncientEyeBeamCardId, StringComparison.OrdinalIgnoreCase);
                 var isEyeBeam = isAncientEyeBeam || string.Equals(cardEntryId, EyeBeamCardId, StringComparison.OrdinalIgnoreCase);
-                if (!isSpiritBomb && !isEyeBeam)
+                // 残像拳本体留在原地变淡，出拳的是敌人身边的残像。
+                var isAfterimage = string.Equals(cardEntryId, AfterimageFistCardId, StringComparison.OrdinalIgnoreCase);
+                var isStandingStrike = IsStandingStrike(cardEntryId);
+                if (!isSpiritBomb && !isEyeBeam && !isAfterimage && !isStandingStrike)
                 {
                     PlayWindupTween(staticModel, repeatCount, windupRest.Pos, windupRest.Scale, windupScaleMultiplier);
                 }
@@ -220,6 +229,14 @@ public static partial class KakarotCombatPresentation
                         TryPlayDragonFistVfx(player, cardPlay, visualsRoot, staticModel);
                     }
                 }
+                else if (isStandingStrike && TryPlayStandingStrike(player, cardPlay, cardEntryId, visualsRoot, staticModel))
+                {
+                }
+                else if (isAfterimage)
+                {
+                    PlaySfx(visualsRoot, AttackSfxNodeName, AttackSfxPath, -4f, true);
+                    BeginAfterimageVanish(player.Creature, staticModel);
+                }
                 else if (!isSpiritBomb)
                 {
                     PlaySfx(visualsRoot, AttackSfxNodeName, AttackSfxPath, -4f, true);
@@ -227,6 +244,7 @@ public static partial class KakarotCombatPresentation
                     var attackPoseDuration = 0.14f * Math.Clamp(repeatCount, 1, 5) + 0.12f;
                     TrySwapToPose(player.Creature, staticModel, KakarotFormVisuals.ResolveAttackPosePath(player.Creature), attackPoseDuration);
                     ScheduleMeleeImpactFx(staticModel, visualsRoot, player, cardPlay, repeatCount);
+                    TryPlayStrikeImpact(player, cardPlay, cardEntryId, visualsRoot, staticModel, Math.Clamp(repeatCount, 1, 5));
 
                     if (string.Equals(cardEntryId, RuyiStaffCardId, StringComparison.OrdinalIgnoreCase)
                         || string.Equals(cardEntryId, "KAKAROTMOD-KAKAROT_DAIMA_RUYI_COMBO", StringComparison.OrdinalIgnoreCase))
@@ -250,22 +268,14 @@ public static partial class KakarotCombatPresentation
                         TryPlaySelfDestructVfx(player, visualsRoot, staticModel);
                     }
 
-                    if (string.Equals(cardEntryId, AfterimageFistCardId, StringComparison.OrdinalIgnoreCase))
-                    {
-                        _afterimageCaster = player.Creature;
-                        _afterimageCasterModel = staticModel;
-                    }
                 }
 
-                if (isSpiritBomb)
-                {
-                    PlaySpiritBombVfx(player, cardPlay, visualsRoot, staticModel);
-                }
                 return;
             }
 
             // 解析器会过滤无关卡牌；这里只发起纯表现播放。
             KakarotAuraVfx.TryPlay(staticModel, player.Creature, cardEntryId);
+            TryBeginTransform(player.Creature, staticModel, cardEntryId);
             if (string.Equals(cardEntryId, KakarotAuraFormResolver.DaimaSs4AwakeningId, StringComparison.OrdinalIgnoreCase))
             {
                 TryPlayDaimaTransformation(player.Creature, growUp: true);
@@ -294,6 +304,7 @@ public static partial class KakarotCombatPresentation
             }
 
             TryPlaySkillMoveVfx(player, cardEntryId, visualsRoot, staticModel);
+            TryPlayChargeMotion(player.Creature, staticModel, cardEntryId);
 
             if (IsDefenseCard(cardPlay.Card, cardEntryId))
             {
@@ -362,22 +373,10 @@ public static partial class KakarotCombatPresentation
                 return;
             }
 
+            // 必须在换成小孩贴图之前调用：缩小的是当前形态的样子。
             KakarotAuraVfx.Stop(staticModel);
             PlaySfx(visualsRoot, DaimaKidTransformSfxNodeName, DaimaKidTransformSfxPath, -4f, false);
-            var flash = new Sprite2D
-            {
-                Texture = CreateSoftGlowTexture(128, Colors.White, Colors.White, 0.4f, 1.6f),
-                Scale = new Vector2(2.2f, 2.8f),
-                Modulate = new Color(1f, 1f, 1f, 0f),
-                ZIndex = 40,
-            };
-            visualsRoot.AddChild(flash);
-            flash.GlobalPosition = staticModel.GlobalPosition;
-            var tween = flash.CreateTween();
-            tween.TweenProperty(flash, "modulate:a", 1f, 0.04);
-            tween.TweenProperty(flash, "modulate:a", 0f, 0.18)
-                .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.Out);
-            tween.TweenCallback(Callable.From(flash.QueueFree));
+            KakarotDaimaShrinkFx.Play(staticModel);
         }
         catch
         {
@@ -402,6 +401,7 @@ public static partial class KakarotCombatPresentation
                 return;
             }
 
+            InterruptTransform(staticModel);
             var hitRest = KakarotFormVisuals.GetRestTransform(creature);
             PlayHitTween(staticModel, hitRest.Pos, hitRest.Scale);
             PlaySfx(visualsRoot, HitSfxNodeName, HitSfxPath, -5f, false);
@@ -427,6 +427,7 @@ public static partial class KakarotCombatPresentation
         }
 
         staticModel.Position = basePos;
+        staticModel.Rotation = 0f;
         var actionBaseScale = baseScale * scaleMultiplier;
         staticModel.Scale = actionBaseScale;
         var direction = staticModel.FlipH ? -1f : 1f;
@@ -512,6 +513,7 @@ public static partial class KakarotCombatPresentation
         }
 
         staticModel.Position = basePos;
+        staticModel.Rotation = 0f;
         staticModel.Scale = baseScale;
         var direction = staticModel.FlipH ? -1f : 1f;
 
@@ -664,6 +666,7 @@ public static partial class KakarotCombatPresentation
             return;
         }
 
+        InterruptTransform(staticModel);
         StopIdle(staticModel);
 
         var id = staticModel.GetInstanceId();
@@ -681,6 +684,7 @@ public static partial class KakarotCombatPresentation
         }
 
         staticModel.Position = restPos;
+        staticModel.Rotation = 0f;
         staticModel.Scale = restScale;
     }
 
@@ -732,6 +736,13 @@ public static partial class KakarotCombatPresentation
         };
     }
 
+    // 后一个姿势接管后，前一个姿势的定时复原作废，否则聚气后马上出拳会被提前打回站姿。
+    private static readonly Dictionary<ulong, int> PoseSerials = new();
+
+    private static int NextPoseSerial(ulong id) => PoseSerials[id] = PoseSerials.GetValueOrDefault(id) + 1;
+
+    private static bool IsCurrentPose(ulong id, int serial) => PoseSerials.GetValueOrDefault(id) == serial;
+
     private static void TrySwapToPose(Creature creature, Sprite2D staticModel, string posePath, float durationSeconds)
     {
         try
@@ -753,13 +764,17 @@ public static partial class KakarotCombatPresentation
                 KamehamehaPoseOriginalTextures[id] = staticModel.Texture;
             }
             CrossfadeTexture(staticModel, poseTex, PoseCrossfadeSeconds);
+            var serial = NextPoseSerial(id);
 
             var tree = staticModel.GetTree();
             if (tree != null)
             {
                 tree.CreateTimer(durationSeconds).Timeout += () =>
                 {
-                    TryRestoreFromKamehamehaPose(staticModel, true);
+                    if (IsCurrentPose(id, serial))
+                    {
+                        TryRestoreFromKamehamehaPose(staticModel, true);
+                    }
                 };
             }
             else

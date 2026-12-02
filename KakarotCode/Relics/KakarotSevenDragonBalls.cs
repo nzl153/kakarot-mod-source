@@ -90,8 +90,9 @@ public sealed class KakarotSevenDragonBalls : KakarotRelic
     public bool CanCollect => SelectedSet != KakarotDragonBallSet.None
         && BallCount < KakarotDragonBallRules.RequiredBalls && !HasWished;
 
+    // 两端都会执行，只能看同步状态；PlayerActionsDisabled 是本机结束回合的标记，放在点击入口查。
     public bool CanSummon => BallCount == KakarotDragonBallRules.RequiredBalls && !HasWished
-        && CombatManager.Instance.IsInProgress && !CombatManager.Instance.PlayerActionsDisabled
+        && CombatManager.Instance.IsInProgress
         && !CombatManager.Instance.IsPlayerReadyToEndTurn(Owner)
         && Owner.PlayerCombatState?.Phase == PlayerTurnPhase.Play && Owner.Creature.IsAlive;
 

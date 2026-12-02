@@ -9,12 +9,13 @@
     <Sts2Beta Condition="'$(Sts2Beta)'==''">false</Sts2Beta>
     <DefineConstants>$(DefineConstants);STS2_V109</DefineConstants>
     <DefineConstants Condition="'$(Sts2Beta)'=='true'">$(DefineConstants);STS2_BETA;STS2_V113</DefineConstants>
-    <Version>7.1.4</Version>
-    <AssemblyVersion>7.1.4.0</AssemblyVersion>
-    <FileVersion>7.1.4.0</FileVersion>
+    <Version>8.0.0</Version>
+    <AssemblyVersion>8.0.0.0</AssemblyVersion>
+    <FileVersion>8.0.0.0</FileVersion>
     <TargetFramework>net9.0</TargetFramework>
     <TargetFramework Condition=" '$(GodotTargetPlatform)' == 'android' ">net9.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
+    <PathMap>$(MSBuildProjectDirectory)=/_</PathMap>
     <ImplicitUsings>enable</ImplicitUsings>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>

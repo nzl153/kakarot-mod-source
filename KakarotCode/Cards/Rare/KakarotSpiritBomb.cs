@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
+using KakarotMod.KakarotCode.Characters;
 using KakarotMod.KakarotCode.Powers;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -27,6 +28,9 @@ public class KakarotSpiritBomb() : KakarotCard(3, CardType.Attack, CardRarity.Ra
         await PowerCmd.Remove<SuperSaiyanRagePower>(creature);
         await PowerCmd.Remove<KaiokenPower>(creature);
 
+        // 必须在形态解除之后：每次解除都会刷新立绘，先举手会被冲掉。
+        KakarotCombatPresentation.TryPlaySpiritBomb(Owner, cardPlay);
+
         var starX = ResolveStarXValue();
         var totalDamage = starX * DynamicVars["PerX"].BaseValue;
         if (totalDamage <= 0)
@@ -34,7 +38,7 @@ public class KakarotSpiritBomb() : KakarotCard(3, CardType.Attack, CardRarity.Ra
             return;
         }
 
-        // 伤害等球砸到再结算：汇聚 1.05s + 成型 0.18s + 投掷 0.26s ≈ 1.49s。
+        // 伤害等球砸到再结算：汇聚 1.05s + 甩臂 0.22s + 飞行 0.22s ≈ 1.49s。
         // 快速/标准两档给同一个值 —— 特效是实时 tween，不随游戏速度缩放，
         // 给不同值会让快速模式下伤害早于球落地。
         const float spiritBombImpactDelay = 1.45f;

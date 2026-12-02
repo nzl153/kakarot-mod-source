@@ -53,6 +53,12 @@ public static class FriezaChallengeEntryPatch
             return true;
         }
 
+        if (runState.VisitedEventIds.Contains(ModelDb.Event<FriezaChallenge>().Id))
+        {
+            GD.Print("[Kakarot] FriezaGate: architect room reached -> SKIP(already-visited)");
+            return true;
+        }
+
         // 默认仅队伍中存在卡卡罗特时触发；设置可在单人模式下开放给所有角色。
         // 联机各端会独立执行 EnterRoom，而本地 cfg 不随 RunState 同步；允许本地配置参与判断会使共享事件分叉并导致战斗同步等待。
         var configFriezaForAll = KakarotModConfig.FriezaForAllCharacters;

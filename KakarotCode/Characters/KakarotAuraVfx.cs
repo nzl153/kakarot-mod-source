@@ -1,5 +1,6 @@
-using System;
+﻿using System;
 using Godot;
+using KakarotMod.KakarotCode.Characters.Fx;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 
 namespace KakarotMod.KakarotCode.Characters;
@@ -8,12 +9,16 @@ namespace KakarotMod.KakarotCode.Characters;
 internal sealed partial class KakarotAuraVfx : Node2D
 {
     private Sprite2D _staticModel;
+    private Node2D _frontRoot;
     private Creature _creature;
     private ShaderMaterial _backMaterial;
     private ShaderMaterial _frontMaterial;
     private ShaderMaterial _kaiokenOuterMaterial;
     private Sprite2D _kaiokenOuterAura;
     private LightningBolt[] _lightningBolts = [];
+    private CpuParticles2D _backParticles;
+    private CpuParticles2D _frontParticles;
+    private KakarotParticleStyle _particleStyle;
 
     private KakarotAuraPalette _fromPalette;
     private KakarotAuraPalette _targetPalette;
@@ -58,7 +63,7 @@ internal sealed partial class KakarotAuraVfx : Node2D
                 parent.AddChild(aura);
                 if (!aura.Initialize(staticModel, creature))
                 {
-                    aura.QueueFree();
+                    aura.FreeLayers();
                     return;
                 }
             }
@@ -88,7 +93,7 @@ internal sealed partial class KakarotAuraVfx : Node2D
                 parent.AddChild(aura);
                 if (!aura.Initialize(staticModel, creature))
                 {
-                    aura.QueueFree();
+                    aura.FreeLayers();
                     return;
                 }
 
@@ -116,7 +121,7 @@ internal sealed partial class KakarotAuraVfx : Node2D
                 return;
             }
 
-            parent.GetNodeOrNull<KakarotAuraVfx>(KakarotAuraConfig.NodeName)?.QueueFree();
+            parent.GetNodeOrNull<KakarotAuraVfx>(KakarotAuraConfig.NodeName)?.FreeLayers();
         }
         catch
         {
@@ -127,7 +132,7 @@ internal sealed partial class KakarotAuraVfx : Node2D
     {
         if (!IsUsable(_staticModel, _creature))
         {
-            QueueFree();
+            FreeLayers();
             return;
         }
 
@@ -157,7 +162,7 @@ internal sealed partial class KakarotAuraVfx : Node2D
 
         if (_retiring && _retireElapsed >= KakarotAuraConfig.FadeOutDuration)
         {
-            QueueFree();
+            FreeLayers();
             return;
         }
 
@@ -165,6 +170,27 @@ internal sealed partial class KakarotAuraVfx : Node2D
         UpdatePalette();
         UpdateVisibility();
         UpdateLightning();
+        UpdateParticles();
+    }
+
+    // 界王拳和自在极意的常驻粒子，跟着当前形态切换，人物隐藏或退场时停发。
+    private void UpdateParticles()
+    {
+        var style = _retiring || !Visible ? KakarotParticleStyle.None : _targetForm switch
+        {
+            KakarotAuraForm.Kaioken or KakarotAuraForm.SuperSaiyanBlueKaioken => KakarotParticleStyle.Kaioken,
+            KakarotAuraForm.UltraInstinctOmen => KakarotParticleStyle.UltraInstinctOmen,
+            KakarotAuraForm.PerfectUltraInstinct => KakarotParticleStyle.PerfectUltraInstinct,
+            _ => KakarotParticleStyle.None,
+        };
+        if (style == _particleStyle)
+        {
+            return;
+        }
+
+        _particleStyle = style;
+        KakarotFormParticles.Apply(_backParticles, style, 0.5f);
+        KakarotFormParticles.Apply(_frontParticles, style, 0.5f);
     }
 
     private bool Initialize(Sprite2D staticModel, Creature creature)
@@ -201,19 +227,28 @@ internal sealed partial class KakarotAuraVfx : Node2D
             shader, false, KakarotAuraConfig.KaiokenOuterOpacity,
             KakarotAuraConfig.FrontPhaseOffset, KakarotAuraConfig.BackFlowSpeed);
         SetPalette(_kaiokenOuterMaterial, KakarotAuraConfig.GetPalette(KakarotAuraForm.Kaioken));
-        _kaiokenOuterAura = CreateAuraLayer("KaiokenOuterAura", KakarotAuraConfig.BackZIndex, texture, _kaiokenOuterMaterial);
+        _kaiokenOuterAura = CreateAuraLayer("KaiokenOuterAura", texture, _kaiokenOuterMaterial);
         _kaiokenOuterAura.Scale *= KakarotAuraConfig.KaiokenOuterScale;
         _kaiokenOuterAura.Position = KakarotAuraConfig.KaiokenOuterOffset;
         AddChild(_kaiokenOuterAura);
-        AddChild(CreateAuraLayer("BackAura", KakarotAuraConfig.BackZIndex, texture, _backMaterial));
-        AddChild(CreateAuraLayer("FrontAura", KakarotAuraConfig.FrontZIndex, texture, _frontMaterial));
+        AddChild(CreateAuraLayer("BackAura", texture, _backMaterial));
+        _frontRoot = new Node2D { Name = KakarotAuraConfig.FrontNodeName };
+        _frontRoot.AddChild(CreateAuraLayer("FrontAura", texture, _frontMaterial));
+        _backParticles = KakarotFormParticles.Create("BackParticles");
+        _frontParticles = KakarotFormParticles.Create("FrontParticles");
+        AddChild(_backParticles);
+        _frontRoot.AddChild(_frontParticles);
         CreateLightningArcs();
 
-        // 后层与人物同 Z 时依赖树顺序：气焰根节点必须排在人物之前。
+        // 前后层靠树顺序夹住人物，不抬 ZIndex，否则会盖住选牌等弹层。
         if (GetParent() is Node parent)
         {
             parent.MoveChild(this, staticModel.GetIndex());
+            parent.AddChild(_frontRoot);
+            parent.MoveChild(_frontRoot, staticModel.GetIndex() + 1);
         }
+
+        SyncToModel();
 
         SetProcess(true);
         return true;
@@ -246,7 +281,7 @@ internal sealed partial class KakarotAuraVfx : Node2D
             BeginPaletteTransition(target);
         }
 
-        Visible = true;
+        SetLayersVisible(true);
         UpdatePalette();
         UpdateVisibility();
     }
@@ -262,7 +297,7 @@ internal sealed partial class KakarotAuraVfx : Node2D
         _burstActive = false;
         _retiring = false;
         _currentIntensity = KakarotAuraConfig.PersistentIntensity;
-        Visible = true;
+        SetLayersVisible(true);
         UpdatePalette();
         UpdateVisibility();
     }
@@ -300,7 +335,7 @@ internal sealed partial class KakarotAuraVfx : Node2D
             return;
         }
 
-        QueueFree();
+        FreeLayers();
     }
 
     private void BeginRetire()
@@ -345,7 +380,28 @@ internal sealed partial class KakarotAuraVfx : Node2D
         Scale = Vector2.One * scaleRatio;
         Rotation = _staticModel.Rotation;
         ZIndex = _staticModel.ZIndex;
-        Visible = _staticModel.Visible && !_creature.IsDead;
+        SetLayersVisible(_staticModel.Visible && !_creature.IsDead);
+
+        _frontRoot.Position = Position;
+        _frontRoot.Scale = Scale;
+        _frontRoot.Rotation = Rotation;
+        _frontRoot.ZIndex = ZIndex;
+    }
+
+    private void SetLayersVisible(bool visible)
+    {
+        Visible = visible;
+        _frontRoot.Visible = visible;
+    }
+
+    private void FreeLayers()
+    {
+        if (_frontRoot != null && GodotObject.IsInstanceValid(_frontRoot))
+        {
+            _frontRoot.QueueFree();
+        }
+
+        QueueFree();
     }
 
     private void UpdatePalette()
@@ -430,13 +486,11 @@ internal sealed partial class KakarotAuraVfx : Node2D
 
     private static Sprite2D CreateAuraLayer(
         string name,
-        int zIndex,
         Texture2D texture,
         ShaderMaterial material) =>
         new()
         {
             Name = name,
-            ZIndex = zIndex,
             Texture = texture,
             Scale = KakarotAuraConfig.SpriteScale,
             Material = material,

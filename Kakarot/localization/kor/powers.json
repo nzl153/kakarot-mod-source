@@ -159,8 +159,8 @@
   "KAKAROTMOD-KAKAROT_BLOODLINE_TRAINING_PERSIST_POWER.description": "내부용: 전투 중 혈통 수련 진행도를 유지합니다.",
   "KAKAROTMOD-KAKAROT_BLOODLINE_TRAINING_PERSIST_POWER.smartDescription": "내부 상태 저장용입니다.",
   "KAKAROTMOD-FRIEZA_EMPEROR_GUARD_POWER.title": "제왕의 가호",
-  "KAKAROTMOD-FRIEZA_EMPEROR_GUARD_POWER.description": "기뉴 특전대가 한 명이라도 살아 있으면 프리저가 공격 카드로 받는 피해가 25% 감소합니다. 모두 처치하면 보호가 해제됩니다. 프리저는 전투 시작 시 굴드와 리쿰을 부르고, 체력이 절반 이하가 되면 기뉴 대장과 바타, 지스를 소환합니다.",
-  "KAKAROTMOD-FRIEZA_EMPEROR_GUARD_POWER.smartDescription": "기뉴 특전대가 프리저를 지키고 있어 공격 카드로 받는 피해가 {Reduction}% 감소합니다. 체력이 절반 이하가 되면 기뉴 대장과 바타, 지스를 소환합니다.",
+  "KAKAROTMOD-FRIEZA_EMPEROR_GUARD_POWER.description": "기뉴 특전대가 한 명이라도 살아 있으면 프리저가 공격 카드로 받는 피해가 25% 감소합니다. 모두 처치하면 보호가 해제됩니다. 프리저는 전투 시작 시 굴드와 리쿰을 부릅니다. 체력이 절반 이하가 되면 둘은 물러나고 기뉴 대장과 바타, 지스가 교대로 나섭니다.",
+  "KAKAROTMOD-FRIEZA_EMPEROR_GUARD_POWER.smartDescription": "기뉴 특전대가 프리저를 지키고 있어 공격 카드로 받는 피해가 {Reduction}% 감소합니다. 체력이 절반 이하가 되면 굴드와 리쿰이 물러나고 기뉴 대장과 바타, 지스가 나섭니다.",
   "KAKAROTMOD-FRIEZA_GOLDEN_STAMINA_POWER.title": "골든 스태미나",
   "KAKAROTMOD-FRIEZA_GOLDEN_STAMINA_POWER.description": "골든 형태는 추가 힘을 4 부여하지만, 프리저가 행동할 때마다 추가 힘을 1 잃습니다. 초반의 맹공을 버티면 점점 약해집니다. 체력이 최대 체력의 20%가 되면 블랙 프리저로 변신합니다.",
   "KAKAROTMOD-FRIEZA_GOLDEN_STAMINA_POWER.smartDescription": "골든 형태의 남은 추가 힘: {Amount}. 프리저의 다음 행동 후 1 감소합니다. 체력이 최대 체력의 20%가 되면 블랙 프리저로 변신합니다.",
@@ -175,5 +175,14 @@
   "KAKAROTMOD-FRIEZA_BLACK_PRESSURE_POWER.smartDescription": "이번 턴에 사용한 기본 카드 이외의 카드: {Played}장. 처음 {SafeCards}장은 안전하며, 4장째부터는 효과 발동 후 소멸됩니다.",
   "KAKAROTMOD-KAKAROT_FIGHT_TOGETHER_POWER.title": "함께 싸우자",
   "KAKAROTMOD-KAKAROT_FIGHT_TOGETHER_POWER.description": "이번 턴에 다른 플레이어가 공격 카드를 사용하면 분노를 얻고, 분노를 소모하면 다른 모든 플레이어가 방어도를 얻습니다.",
-  "KAKAROTMOD-KAKAROT_FIGHT_TOGETHER_POWER.smartDescription": "중첩당: 다른 플레이어가 공격 카드를 사용할 때마다 분노를 1 얻습니다. 분노를 1 소모할 때마다 다른 모든 플레이어가 방어도를 2 얻습니다. 현재 중첩: {Amount}."
+  "KAKAROTMOD-KAKAROT_FIGHT_TOGETHER_POWER.smartDescription": "중첩당: 다른 플레이어가 공격 카드를 사용할 때마다 분노를 1 얻습니다. 분노를 1 소모할 때마다 다른 모든 플레이어가 방어도를 2 얻습니다. 현재 중첩: {Amount}.",
+  "KAKAROTMOD-FRIEZA_RECOOME_CHARGE_POWER.title": "힘 모으기",
+  "KAKAROTMOD-FRIEZA_RECOOME_CHARGE_POWER.description": "리쿰이 힘을 모으고 있습니다. 다음 강타는 피해를 {Heavy} 줍니다. 그 전에 [gold]방어도[/gold]를 깨뜨리면 강타가 힘을 잃어 피해를 {Broken}만 줍니다.",
+  "KAKAROTMOD-FRIEZA_RECOOME_CHARGE_POWER.smartDescription": "리쿰의 [gold]방어도[/gold]를 깨뜨리면 다음 강타의 피해가 {Heavy}에서 {Broken}(으)로 줄어듭니다.",
+  "KAKAROTMOD-FRIEZA_GINYU_BODY_CHANGE_POWER.title": "바디 체인지",
+  "KAKAROTMOD-FRIEZA_GINYU_BODY_CHANGE_POWER.description": "기뉴가 처음 지휘를 내릴 때 바타와 지스가 살아 있으면 서로 현재 체력을 맞바꿉니다. 한 번만 발동합니다.",
+  "KAKAROTMOD-FRIEZA_GINYU_BODY_CHANGE_POWER.smartDescription": "기뉴가 다음에 지휘를 내릴 때 바타와 지스가 살아 있으면 서로 현재 체력을 맞바꿉니다. 한 번만 발동합니다.",
+  "KAKAROTMOD-FRIEZA_JEICE_COMBO_POWER.title": "레드 블루 콤비",
+  "KAKAROTMOD-FRIEZA_JEICE_COMBO_POWER.description": "지스의 크러셔 볼 피해가 조금이라도 [gold]방어도[/gold]를 뚫으면 바타가 전력을 다한 퍼플 코멧으로 이어 갑니다. 완전히 막으면 코멧이 크게 약해집니다.",
+  "KAKAROTMOD-FRIEZA_JEICE_COMBO_POWER.smartDescription": "크러셔 볼을 완전히 막으면 바타의 퍼플 코멧이 4×3에서 3×2로 약해집니다."
 }

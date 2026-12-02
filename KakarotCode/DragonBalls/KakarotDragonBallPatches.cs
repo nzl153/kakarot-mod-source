@@ -2,6 +2,7 @@ using System.Reflection;
 using Godot;
 using HarmonyLib;
 using KakarotMod.KakarotCode.Relics;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
@@ -46,7 +47,8 @@ public static class KakarotDragonBallClickPatch
         if (__instance is not NRelicInventoryHolder holder
             || inputEvent is not InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true }
             || holder.Relic?.Model is not KakarotSevenDragonBalls relic
-            || !LocalContext.IsMe(relic.Owner) || !relic.CanSummon || relic.RequestPending)
+            || !LocalContext.IsMe(relic.Owner) || CombatManager.Instance.PlayerActionsDisabled
+            || !relic.CanSummon || relic.RequestPending)
         {
             return;
         }

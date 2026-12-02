@@ -1,15 +1,18 @@
-#nullable enable
+﻿#nullable enable
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using BaseLib.Abstracts;
 using Godot;
 using KakarotMod.KakarotCode.Helpers;
+using KakarotMod.KakarotCode.Powers;
 using MegaCrit.Sts2.Core.Audio;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Commands.Builders;
+using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.MonsterMoves.Intents;
@@ -36,6 +39,22 @@ public abstract class FriezaMinionBase : CustomMonsterModel
         return Task.CompletedTask;
     }
 
+    public override Task AfterDamageReceived(
+        PlayerChoiceContext choiceContext,
+        Creature target,
+        DamageResult result,
+        ValueProp props,
+        Creature? dealer,
+        CardModel? cardSource)
+    {
+        if (target == Creature)
+        {
+            FriezaBossVisuals.PlayHurt(Creature, result.UnblockedDamage);
+        }
+
+        return Task.CompletedTask;
+    }
+
     protected IEnumerable<Creature> LivingPlayerCreatures()
     {
         return CombatState.Players
@@ -43,7 +62,7 @@ public abstract class FriezaMinionBase : CustomMonsterModel
             .Select(static player => player.Creature);
     }
 
-    protected Task Attack(
+    protected Task<AttackCommand> Attack(
         int damage,
         int hits = 1,
         string hitFx = "vfx/vfx_attack_blunt",
@@ -63,27 +82,18 @@ public abstract class FriezaMinionBase : CustomMonsterModel
         return command.Execute(null);
     }
 
-    protected static MonsterMoveStateMachine Alternating(MoveState first, MoveState second)
-    {
-        first.FollowUpState = second;
-        second.FollowUpState = first;
-        return new MonsterMoveStateMachine([first, second], first);
-    }
-
     protected const string ArrivalMoveId = "ARRIVAL_POSE";
 
     // 第二波是在玩家回合中途登场的（弗利萨掉到半血就当场召唤），
     // 那时玩家的能量与格挡已经按旧的敌人数量分配完了，紧接着挨两份新输出没有任何招架余地。
     // 让新到场的成员先摆一回合架势：意图照常显示，玩家看得见、下回合才需要应对。
-    protected MonsterMoveStateMachine ArrivingAlternating(MoveState first, MoveState second)
+    protected MonsterMoveStateMachine WithArrival(MoveState first, params MonsterState[] rest)
     {
-        first.FollowUpState = second;
-        second.FollowUpState = first;
         var arrival = new MoveState(ArrivalMoveId, ArrivalPose, new StunIntent())
         {
             FollowUpState = first,
         };
-        return new MonsterMoveStateMachine([arrival, first, second], arrival);
+        return new MonsterMoveStateMachine([arrival, first, .. rest], arrival);
     }
 
     private Task ArrivalPose(IReadOnlyList<Creature> _)
@@ -102,61 +112,91 @@ public sealed class FriezaGuldo : FriezaMinionBase
     public override int MinInitialHp => 38;
     public override int MaxInitialHp => 38;
 
+    // 时间停止 → 念力打击 → 念力打击。
     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
     {
         var bind = new MoveState("TIME_BIND", TimeBind, new DebuffIntent());
         var strike = new MoveState("PSYCHIC_STRIKE", PsychicStrike, new SingleAttackIntent(5));
-        return Alternating(bind, strike);
+        var strikeAgain = new MoveState("PSYCHIC_STRIKE_AGAIN", PsychicStrike, new SingleAttackIntent(5));
+        bind.FollowUpState = strike;
+        strike.FollowUpState = strikeAgain;
+        strikeAgain.FollowUpState = bind;
+        return new MonsterMoveStateMachine([bind, strike, strikeAgain], bind);
     }
 
     private async Task TimeBind(IReadOnlyList<Creature> targets)
     {
+        FriezaBossVisuals.PlayPose(Creature, FriezaPose.Attack, 0.8f);
         FriezaBossVisuals.PlayCastMotion(Creature, new Color(0.18f, 1.2f, 0.8f, 1f));
-        FriezaBossVisuals.PlayTargetPulse(
-            targets,
-            new Color(0.1f, 1.25f, 0.78f, 0.9f),
-            0.9f);
-        await KakarotPowerCmd.Apply<WeakPower>(targets, 1m, Creature, null);
+        FriezaBossVisuals.PlayTimeStop(Creature, targets);
+        await KakarotPowerCmd.Apply<NoDrawPower>(targets, 1m, Creature, null);
     }
 
-    private Task PsychicStrike(IReadOnlyList<Creature> _)
+    private async Task PsychicStrike(IReadOnlyList<Creature> _)
     {
+        FriezaBossVisuals.PlayPose(Creature, FriezaPose.Attack, 0.8f);
         FriezaBossVisuals.PlayCastMotion(Creature, new Color(0.18f, 1.2f, 0.8f, 1f));
         FriezaBossVisuals.PlayTargetPulse(
             LivingPlayerCreatures(),
             new Color(0.1f, 1.25f, 0.78f, 0.9f),
             1.15f, style: "psychic");
-        return Attack(5, hitFx: "vfx/vfx_attack_lightning");
+        await Attack(5, hitFx: "vfx/vfx_attack_lightning");
     }
 }
 
 public sealed class FriezaRecoome : FriezaMinionBase
 {
     private const string VisualPath = "res://Kakarot/Scenes/Frieza/RecoomeVisual.tscn";
+    private const int ChargeBlock = 8;
+
+    private MoveState? _heavyBroken;
 
     public override string CustomVisualPath => VisualPath;
     protected override string VisualsPath => VisualPath;
     public override int MinInitialHp => 65;
     public override int MaxInitialHp => 65;
 
+    // 轰击 → 蓄力（得格挡）→ 重击。蓄力的格挡被打破，重击就泄了劲。
     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
     {
-        var bomber = new MoveState("RECOOME_BOMBER", RecoomeBomber, new SingleAttackIntent(10));
-        var charge = new MoveState("RECOOME_CHARGE", RecoomeCharge, new BuffIntent());
-        var heavy = new MoveState("RECOOME_HEAVY", RecoomeHeavy, new SingleAttackIntent(15));
+        var bomber = new MoveState("RECOOME_BOMBER", RecoomeBomber, new SingleAttackIntent(8));
+        var charge = new MoveState("RECOOME_CHARGE", RecoomeCharge, new DefendIntent(), new BuffIntent());
+        var heavy = new MoveState("RECOOME_HEAVY", RecoomeHeavy, new SingleAttackIntent(20));
+        _heavyBroken = new MoveState("RECOOME_HEAVY_BROKEN", RecoomeHeavyBroken, new SingleAttackIntent(8));
         bomber.FollowUpState = charge;
         charge.FollowUpState = heavy;
         heavy.FollowUpState = bomber;
-        return new MonsterMoveStateMachine([bomber, charge, heavy], bomber);
+        _heavyBroken.FollowUpState = bomber;
+        return new MonsterMoveStateMachine([bomber, charge, heavy, _heavyBroken], bomber);
     }
 
-    private Task RecoomeCharge(IReadOnlyList<Creature> _)
+    public override async Task AfterDamageReceivedLate(
+        PlayerChoiceContext choiceContext,
+        Creature target,
+        DamageResult result,
+        ValueProp props,
+        Creature? dealer,
+        CardModel? cardSource)
+    {
+        if (target != Creature || !result.WasBlockBroken || !Creature.HasPower<FriezaRecoomeChargePower>())
+        {
+            return;
+        }
+
+        await PowerCmd.Remove<FriezaRecoomeChargePower>(Creature);
+        FriezaBossVisuals.PlayGuardBreak(Creature);
+        SetMoveImmediate(_heavyBroken!, forceTransition: true);
+    }
+
+    private async Task RecoomeCharge(IReadOnlyList<Creature> _)
     {
         FriezaBossVisuals.PlayCastMotion(Creature, new Color(1.4f, 0.45f, 0.4f, 1f));
-        return Task.CompletedTask;
+        FriezaBossVisuals.PlayChargeGuard(Creature);
+        await CreatureCmd.GainBlock(Creature, ChargeBlock, ValueProp.Move, null);
+        await KakarotPowerCmd.Apply<FriezaRecoomeChargePower>(Creature, 1m, Creature, null);
     }
 
-    private Task RecoomeBomber(IReadOnlyList<Creature> _)
+    private async Task RecoomeBomber(IReadOnlyList<Creature> _)
     {
         FriezaBossVisuals.PlayAttackMotion(Creature, 24f);
         FriezaBossVisuals.PlayEnergyBolts(
@@ -166,21 +206,31 @@ public sealed class FriezaRecoome : FriezaMinionBase
             new Color(1.5f, 1.05f, 0.25f, 1f),
             sizeMultiplier: 1.1f,
             arcHeight: 70f);
-        return Attack(10);
+        await Attack(8);
     }
 
     private async Task RecoomeHeavy(IReadOnlyList<Creature> _)
     {
-        FriezaBossVisuals.PlayAttackMotion(Creature, 52f);
+        await PowerCmd.Remove<FriezaRecoomeChargePower>(Creature);
+        FriezaBossVisuals.ClearChargeGuard(Creature);
+        FriezaBossVisuals.PlayPose(Creature, FriezaPose.Attack, 0.6f);
+        FriezaBossVisuals.PlayDash(Creature, new Color(1f, 0.5f, 0.2f), 0.25f);
         FriezaBossVisuals.PlayTargetPulse(
             LivingPlayerCreatures(),
             new Color(1.5f, 0.4f, 0.08f, 0.9f),
             1.35f, style: "heavy");
         await Attack(
-            15,
+            20,
             hitFx: "vfx/vfx_heavy_blunt",
             fallbackSfx: null,
             hitVfxAtBase: true);
+    }
+
+    private async Task RecoomeHeavyBroken(IReadOnlyList<Creature> _)
+    {
+        FriezaBossVisuals.PlayPose(Creature, FriezaPose.Attack, 0.5f);
+        FriezaBossVisuals.PlayDash(Creature, new Color(0.8f, 0.7f, 0.6f), 0.15f, 320f);
+        await Attack(8);
     }
 }
 
@@ -190,32 +240,63 @@ public sealed class FriezaCaptainGinyu : FriezaMinionBase
 
     public override string CustomVisualPath => VisualPath;
     protected override string VisualsPath => VisualPath;
-    public override int MinInitialHp => 90;
-    public override int MaxInitialHp => 90;
+    public override int MinInitialHp => 80;
+    public override int MaxInitialHp => 80;
 
+    public override async Task AfterAddedToRoom()
+    {
+        await base.AfterAddedToRoom();
+        await KakarotPowerCmd.Apply<FriezaGinyuBodyChangePower>(Creature, 1m, Creature, null);
+    }
+
+    // 登场 → 连击 → 号令（第一次且巴特与吉斯还活着时改为换身）→ 连击……
     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
     {
         var combo = new MoveState("GINYU_COMBO", GinyuCombo, new MultiAttackIntent(6, 2));
-        var command = new MoveState("FIGHTING_COMMAND", FightingCommand, new DefendIntent(), new BuffIntent());
-        return ArrivingAlternating(combo, command);
+        var bodyChange = new MoveState("BODY_CHANGE", BodyChange, new BuffIntent());
+        var command = new MoveState("FIGHTING_COMMAND", FightingCommand, new DefendIntent());
+        var order = new ConditionalBranchState("GINYU_ORDER");
+        order.AddState(bodyChange, () => Creature.HasPower<FriezaGinyuBodyChangePower>() && Partner() != null);
+        order.AddState(command, () => true);
+        combo.FollowUpState = order;
+        bodyChange.FollowUpState = combo;
+        command.FollowUpState = combo;
+        return WithArrival(combo, order, bodyChange, command);
+    }
+
+    private Creature? Partner() =>
+        CombatState.Enemies.FirstOrDefault(static enemy => enemy.IsAlive && enemy.Monster is FriezaBurterJeice);
+
+    private async Task BodyChange(IReadOnlyList<Creature> _)
+    {
+        await PowerCmd.Remove<FriezaGinyuBodyChangePower>(Creature);
+        Creature? partner = Partner();
+        if (partner == null)
+        {
+            await CreatureCmd.GainBlock(Creature, 8m, ValueProp.Move, null);
+            return;
+        }
+
+        FriezaBossVisuals.PlayBodyChange(Creature, partner);
+        decimal mine = Creature.CurrentHp;
+        decimal theirs = partner.CurrentHp;
+        await CreatureCmd.SetCurrentHp(Creature, theirs);
+        await CreatureCmd.SetCurrentHp(partner, mine);
     }
 
     private async Task FightingCommand(IReadOnlyList<Creature> _)
     {
         FriezaBossVisuals.PlayCastMotion(Creature, new Color(0.85f, 0.35f, 1.3f, 1f));
-        foreach (Creature enemy in CombatState.Enemies.Where(static enemy => enemy.IsAlive))
-        {
-            await CreatureCmd.GainBlock(enemy, 8m, ValueProp.Move, null);
-            await KakarotPowerCmd.Apply<StrengthPower>(enemy, 1m, Creature, null);
-        }
+        await CreatureCmd.GainBlock(Creature, 8m, ValueProp.Move, null);
     }
 
-    private Task GinyuCombo(IReadOnlyList<Creature> _)
+    private async Task GinyuCombo(IReadOnlyList<Creature> _)
     {
-        FriezaBossVisuals.PlayAttackMotion(Creature, 42f);
+        FriezaBossVisuals.PlayPose(Creature, FriezaPose.Attack, 0.6f);
+        FriezaBossVisuals.PlayDash(Creature, new Color(0.75f, 0.4f, 1f), 0.3f);
         FriezaBossVisuals.PlayTargetPulse(LivingPlayerCreatures(),
             new Color(0.70f, 0.30f, 0.95f), 0.95f, style: "combo");
-        return Attack(6, 2, "vfx/vfx_attack_blunt");
+        await Attack(6, 2, "vfx/vfx_attack_blunt");
     }
 }
 
@@ -223,21 +304,47 @@ public sealed class FriezaBurterJeice : FriezaMinionBase
 {
     private const string VisualPath = "res://Kakarot/Scenes/Frieza/BurterJeiceVisual.tscn";
 
+    private bool _crusherLanded;
+
     public override string CustomVisualPath => VisualPath;
     protected override string VisualsPath => VisualPath;
     public override int MinInitialHp => 80;
     public override int MaxInitialHp => 80;
 
-    protected override MonsterMoveStateMachine GenerateMoveStateMachine()
+    private bool CrusherLanded
     {
-        var purpleComet = new MoveState("PURPLE_COMET", PurpleComet, new MultiAttackIntent(4, 3));
-        var crusherBall = new MoveState("CRUSHER_BALL", CrusherBall, new SingleAttackIntent(12), new DebuffIntent());
-        return ArrivingAlternating(purpleComet, crusherBall);
+        get => _crusherLanded;
+        set
+        {
+            AssertMutable();
+            _crusherLanded = value;
+        }
     }
 
-    private async Task CrusherBall(IReadOnlyList<Creature> targets)
+    public override async Task AfterAddedToRoom()
     {
-        FriezaBossVisuals.PlayAttackMotion(Creature, 24f);
+        await base.AfterAddedToRoom();
+        await KakarotPowerCmd.Apply<FriezaJeiceComboPower>(Creature, 1m, Creature, null);
+    }
+
+    // 吉斯先扔粉碎球探路，打穿格挡巴特才全力接紫色彗星。
+    protected override MonsterMoveStateMachine GenerateMoveStateMachine()
+    {
+        var crusherBall = new MoveState("CRUSHER_BALL", CrusherBall, new SingleAttackIntent(8));
+        var comet = new MoveState("PURPLE_COMET", PurpleComet, new MultiAttackIntent(4, 3));
+        var cometWeak = new MoveState("PURPLE_COMET_WEAK", PurpleCometWeak, new MultiAttackIntent(3, 2));
+        var followUp = new ConditionalBranchState("BURTER_FOLLOW_UP");
+        followUp.AddState(comet, () => CrusherLanded);
+        followUp.AddState(cometWeak, () => true);
+        crusherBall.FollowUpState = followUp;
+        comet.FollowUpState = crusherBall;
+        cometWeak.FollowUpState = crusherBall;
+        return WithArrival(crusherBall, followUp, comet, cometWeak);
+    }
+
+    private async Task CrusherBall(IReadOnlyList<Creature> _)
+    {
+        FriezaBossVisuals.PlayPose(Creature, FriezaPose.Attack, 0.8f);
         FriezaBossVisuals.PlayEnergyBolts(
             Creature,
             LivingPlayerCreatures(),
@@ -245,21 +352,27 @@ public sealed class FriezaBurterJeice : FriezaMinionBase
             new Color(1.5f, 0.55f, 0.15f, 1f),
             sizeMultiplier: 1.45f,
             arcHeight: 118f);
-        await Attack(12, hitFx: "vfx/vfx_starry_impact");
-        await KakarotPowerCmd.Apply<VulnerablePower>(targets, 1m, Creature, null);
+        AttackCommand command = await Attack(8, hitFx: "vfx/vfx_starry_impact");
+        CrusherLanded = command.Results.SelectMany(static hits => hits).Any(static hit => hit.UnblockedDamage > 0);
+        FriezaBossVisuals.PlayComboSignal(Creature, CrusherLanded);
     }
 
-    private Task PurpleComet(IReadOnlyList<Creature> _)
+    private Task PurpleComet(IReadOnlyList<Creature> _) => Comet(4, 3);
+
+    private Task PurpleCometWeak(IReadOnlyList<Creature> _) => Comet(3, 2);
+
+    private async Task Comet(int damage, int hits)
     {
-        FriezaBossVisuals.PlayAttackMotion(Creature, 34f);
+        FriezaBossVisuals.PlayPose(Creature, FriezaPose.Attack, 0.7f);
+        FriezaBossVisuals.PlayDash(Creature, new Color(0.35f, 0.6f, 1f), 0.25f, 280f);
         FriezaBossVisuals.PlayEnergyBolts(
             Creature,
             LivingPlayerCreatures(),
             new Color(0.18f, 0.72f, 1.5f, 1f),
             new Color(1.5f, 0.18f, 0.16f, 1f),
-            hits: 3,
+            hits: hits,
             sizeMultiplier: 0.95f,
             arcHeight: 92f);
-        return Attack(4, 3, "vfx/vfx_attack_blunt");
+        await Attack(damage, hits, "vfx/vfx_attack_blunt");
     }
 }

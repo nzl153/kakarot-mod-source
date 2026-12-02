@@ -34,10 +34,7 @@ internal static class KakarotAuraConfig
     internal const string ShaderPath = "res://Kakarot/Shaders/kakarot_charge_aura.gdshader";
     internal const string TexturePath = "res://Kakarot/Images/Vfx/kakarot_aura_neutral_mask.png";
     internal const string NodeName = "KakarotChargeAuraVfx";
-
-    internal const int BackZIndex = 0;
-    internal const int FrontZIndex = 1;
-    internal const int LightningZIndex = 2;
+    internal const string FrontNodeName = "KakarotChargeAuraFront";
 
     internal const float ReferenceModelScale = 0.176f;
     internal const float BackOpacity = 0.58f;
@@ -50,7 +47,8 @@ internal static class KakarotAuraConfig
     internal const float KaiokenOuterOpacity = 0.46f;
 
     internal const float ChargeDuration = 1.16f;
-    internal const float TransformDuration = 1.48f;
+    // 盖住变身演出（蓄力、闪发色、爆开、定住）整段。
+    internal const float TransformDuration = 1.9f;
     internal const float SuccessfulFormWaitDuration = 2.40f;
     internal const float FadeInDuration = 0.14f;
     internal const float FadeOutDuration = 0.30f;

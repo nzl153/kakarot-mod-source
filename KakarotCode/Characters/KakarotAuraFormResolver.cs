@@ -74,7 +74,41 @@ internal static class KakarotAuraFormResolver
             : KakarotAuraForm.Base;
     }
 
+    // 已经是目标形态时（界王拳状态再打界王拳、超三再打变身卡）按普通集气演。
     internal static bool TryResolvePlayback(
+        string cardEntryId,
+        Creature creature,
+        out KakarotAuraPlayback playback,
+        out KakarotAuraForm target,
+        out bool waitForSuccessfulForm)
+    {
+        if (!TryResolveCardPlayback(cardEntryId, creature, out playback, out target, out waitForSuccessfulForm))
+        {
+            return false;
+        }
+
+        if (playback == KakarotAuraPlayback.Transform
+            && !EqualsId(cardEntryId, DaimaSs4AwakeningId)
+            && target == ResolveCurrent(creature))
+        {
+            playback = KakarotAuraPlayback.Charge;
+            waitForSuccessfulForm = false;
+        }
+
+        return true;
+    }
+
+    internal static bool IsFormCard(string cardEntryId) =>
+        EqualsId(cardEntryId, SuperSaiyanTransformId) ||
+        EqualsId(cardEntryId, DaimaTransformId) ||
+        EqualsId(cardEntryId, KaiokenId) ||
+        EqualsId(cardEntryId, SuperSaiyanGodTransformId) ||
+        EqualsId(cardEntryId, SuperSaiyanBlueTransformId) ||
+        EqualsId(cardEntryId, ReturnToOriginId) ||
+        EqualsId(cardEntryId, UltraInstinctOmenId) ||
+        EqualsId(cardEntryId, PeakUltraInstinctId);
+
+    private static bool TryResolveCardPlayback(
         string cardEntryId,
         Creature creature,
         out KakarotAuraPlayback playback,

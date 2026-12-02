@@ -22,7 +22,7 @@
   "KAKAROTMOD-FRIEZA_GULDO.moves.PSYCHIC_STRIKE.title": "Психический удар",
   "KAKAROTMOD-FRIEZA_RECOOME.name": "Рекум",
   "KAKAROTMOD-FRIEZA_RECOOME.moves.RECOOME_BOMBER.title": "Бомбардировка Рекума",
-  "KAKAROTMOD-FRIEZA_RECOOME.moves.RECOOME_CHARGE.title": "Накопление силы (затем тяжелый удар)",
+  "KAKAROTMOD-FRIEZA_RECOOME.moves.RECOOME_CHARGE.title": "Накопление силы (пробейте защиту)",
   "KAKAROTMOD-FRIEZA_RECOOME.moves.RECOOME_HEAVY.title": "Тяжелый удар Рекума",
   "KAKAROTMOD-FRIEZA_CAPTAIN_GINYU.name": "Капитан Гинью",
   "KAKAROTMOD-FRIEZA_CAPTAIN_GINYU.moves.GINYU_COMBO.title": "Комбо Гинью",
@@ -31,5 +31,9 @@
   "KAKAROTMOD-FRIEZA_BURTER_JEICE.name": "Бёртер и Джис",
   "KAKAROTMOD-FRIEZA_BURTER_JEICE.moves.PURPLE_COMET.title": "Пурпурная комета",
   "KAKAROTMOD-FRIEZA_BURTER_JEICE.moves.CRUSHER_BALL.title": "Дробящий шар",
-  "KAKAROTMOD-FRIEZA_BURTER_JEICE.moves.ARRIVAL_POSE.title": "Поза Отряда Гинью"
+  "KAKAROTMOD-FRIEZA_BURTER_JEICE.moves.ARRIVAL_POSE.title": "Поза Отряда Гинью",
+  "KAKAROTMOD-FRIEZA_GULDO.moves.PSYCHIC_STRIKE_AGAIN.title": "Психический удар",
+  "KAKAROTMOD-FRIEZA_RECOOME.moves.RECOOME_HEAVY_BROKEN.title": "Выдохшийся тяжелый удар",
+  "KAKAROTMOD-FRIEZA_CAPTAIN_GINYU.moves.BODY_CHANGE.title": "Смена тела",
+  "KAKAROTMOD-FRIEZA_BURTER_JEICE.moves.PURPLE_COMET_WEAK.title": "Пурпурная комета (сорванное комбо)"
 }

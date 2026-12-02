@@ -259,15 +259,15 @@ public sealed class FriezaBoss : CustomMonsterModel
         _psychicPressure = new MoveState(
             "PSYCHIC_PRESSURE",
             PsychicPressure,
-            new SingleAttackIntent(17),
+            new SingleAttackIntent(15),
             new DebuffIntent());
         _contemptuousFinger = new MoveState(
             "CONTEMPTUOUS_FINGER",
             ContemptuousFinger,
-            new MultiAttackIntent(14, 2),
+            new MultiAttackIntent(10, 2),
             new DebuffIntent());
         _deathBeam = new MoveState("DEATH_BEAM", DeathBeam, new SingleAttackIntent(() => Phase == 1 ? 24m : 30m));
-        _emperorOrder = new MoveState("EMPEROR_ORDER", EmperorOrder, new BuffIntent(), new DefendIntent());
+        _emperorOrder = new MoveState("EMPEROR_ORDER", EmperorOrder, new DefendIntent());
 
         _goldenBarrage = new MoveState("GOLDEN_BARRAGE", GoldenBarrage, new MultiAttackIntent(8, 5));
         _deathSaucer = new MoveState("DEATH_SAUCER", DeathSaucer, new DebuffIntent());
@@ -457,6 +457,7 @@ public sealed class FriezaBoss : CustomMonsterModel
             return Task.CompletedTask;
         }
 
+        FriezaBossVisuals.PlayHurt(Creature, result.UnblockedDamage);
         if (cardSource != null && IsDirectCardDamage(props))
         {
             int dealt = result.TotalDamage + result.OverkillDamage;
@@ -566,6 +567,7 @@ public sealed class FriezaBoss : CustomMonsterModel
         }
 
         WhiteOpeningDone = true;
+        FriezaBossVisuals.PlayPose(Creature, FriezaPose.Cast, 0.9f);
         FriezaBossVisuals.PlayCastMotion(Creature, new Color(0.8f, 0.35f, 1.4f, 1f));
         Creature guldo = await CreatureCmd.Add<FriezaGuldo>(CombatState, "support1");
         Creature recoome = await CreatureCmd.Add<FriezaRecoome>(CombatState, "support2");
@@ -601,7 +603,16 @@ public sealed class FriezaBoss : CustomMonsterModel
         }
 
         SecondWaveSummoned = true;
+        FriezaBossVisuals.PlayPose(Creature, FriezaPose.Cast, 0.9f);
         FriezaBossVisuals.PlayCastMotion(Creature, new Color(0.8f, 0.35f, 1.4f, 1f));
+        // 换班：第一波撤下，场上同时最多两名部下。
+        foreach (Creature first in CombatState.Enemies.Where(static enemy =>
+                     enemy.IsAlive && enemy.Monster is FriezaGuldo or FriezaRecoome).ToList())
+        {
+            FriezaBossVisuals.PlayRetreatEffect(first);
+            await CreatureCmd.Escape(first);
+        }
+
         Creature ginyu = await CreatureCmd.Add<FriezaCaptainGinyu>(CombatState, "support3");
         Creature burterJeice = await CreatureCmd.Add<FriezaBurterJeice>(CombatState, "support4");
         FriezaBossVisuals.PlaySummonEffect(ginyu);
@@ -688,20 +699,21 @@ public sealed class FriezaBoss : CustomMonsterModel
 
     private async Task PsychicPressure(IReadOnlyList<Creature> targets)
     {
+        FriezaBossVisuals.PlayPose(Creature, FriezaPose.Beam, 0.85f);
         FriezaBossVisuals.PlayFriezaBeam(
             Creature,
             LivingPlayerCreatures(),
             PhaseBeamColor,
             thickness: 0.15f,
             dark: PhaseBeamIsDark);
-        await Attack(17, hitFx: "vfx/vfx_attack_lightning");
-        await KakarotPowerCmd.Apply<WeakPower>(targets, 1m, Creature, null);
+        await Attack(15, hitFx: "vfx/vfx_attack_lightning");
         await KakarotPowerCmd.Apply<FrailPower>(targets, 1m, Creature, null);
         AdvanceMove();
     }
 
     private async Task ContemptuousFinger(IReadOnlyList<Creature> targets)
     {
+        FriezaBossVisuals.PlayPose(Creature, FriezaPose.Beam, 0.85f);
         FriezaBossVisuals.PlayFriezaBeam(
             Creature,
             LivingPlayerCreatures(),
@@ -709,13 +721,14 @@ public sealed class FriezaBoss : CustomMonsterModel
             bursts: 2,
             thickness: 0.11f,
             dark: PhaseBeamIsDark);
-        await Attack(14, 2, "vfx/vfx_attack_lightning");
-        await KakarotPowerCmd.Apply<VulnerablePower>(targets, 2m, Creature, null);
+        await Attack(10, 2, "vfx/vfx_attack_lightning");
+        await KakarotPowerCmd.Apply<VulnerablePower>(targets, 1m, Creature, null);
         AdvanceMove();
     }
 
     private async Task DeathBeam(IReadOnlyList<Creature> _)
     {
+        FriezaBossVisuals.PlayPose(Creature, FriezaPose.Beam, 0.85f);
         FriezaBossVisuals.PlayFriezaBeam(
             Creature,
             LivingPlayerCreatures(),
@@ -729,12 +742,13 @@ public sealed class FriezaBoss : CustomMonsterModel
 
     private async Task EmperorOrder(IReadOnlyList<Creature> _)
     {
+        FriezaBossVisuals.PlayPose(Creature, FriezaPose.Cast, 0.8f);
         FriezaBossVisuals.PlayCastMotion(Creature, new Color(1.2f, 0.55f, 1.35f, 1f));
         foreach (Creature summon in CombatState.Enemies.Where(static enemy =>
                      enemy.IsAlive && enemy.Monster is FriezaMinionBase))
         {
-            await CreatureCmd.GainBlock(summon, 15m, ValueProp.Move, null);
-            await KakarotPowerCmd.Apply<StrengthPower>(summon, 2m, Creature, null);
+            // 只替部下挡刀，不再叠永久力量，避免越拖越疼。
+            await CreatureCmd.GainBlock(summon, 8m, ValueProp.Move, null);
         }
         AdvanceMove();
     }
@@ -742,7 +756,7 @@ public sealed class FriezaBoss : CustomMonsterModel
     private async Task GoldenBarrage(IReadOnlyList<Creature> _)
     {
         GoldenOpeningDone = true;
-        FriezaBossVisuals.PlayAttackMotion(Creature, 30f);
+        FriezaBossVisuals.PlayPose(Creature, FriezaPose.Beam, 0.9f);
         FriezaVfxKit.PlayBolts(
             Creature,
             LivingPlayerCreatures(),
@@ -767,6 +781,7 @@ public sealed class FriezaBoss : CustomMonsterModel
         await KakarotPowerCmd.Apply(power, Creature, 1m, Creature, null);
         GetSaucerPower()?.SetProgress(targetIndex, 0, SaucerThreshold);
         FriezaBossVisuals.SyncSaucerTarget(this);
+        FriezaBossVisuals.PlayPose(Creature, FriezaPose.Cast, 0.9f);
         FriezaBossVisuals.PlayCastMotion(
             Creature,
             new Color(1.3f, 0.45f, 1.25f, 1f));
@@ -828,7 +843,7 @@ public sealed class FriezaBoss : CustomMonsterModel
 
     private async Task GoldenHeavy(IReadOnlyList<Creature> targets)
     {
-        FriezaBossVisuals.PlayHeavyWindup(Creature);
+        FriezaBossVisuals.PlayHeavyWindup(Creature, motion: FriezaHeavyMotion.Dash);
         await Attack(
             34,
             hitFx: "vfx/vfx_heavy_blunt",
@@ -874,7 +889,7 @@ public sealed class FriezaBoss : CustomMonsterModel
     private async Task BlackFlash(IReadOnlyList<Creature> _)
     {
         BlackOpeningDone = true;
-        FriezaBossVisuals.PlayHeavyWindup(Creature, strongest: true, sound: "black_flash");
+        FriezaBossVisuals.PlayHeavyWindup(Creature, strongest: true, sound: "black_flash", motion: FriezaHeavyMotion.Blink);
         foreach (Creature flashTarget in LivingPlayerCreatures())
         {
             FriezaVfxKit.PlayBlackFlash(flashTarget, PhaseKiColor);
@@ -889,7 +904,7 @@ public sealed class FriezaBoss : CustomMonsterModel
 
     private async Task BlackBurst(IReadOnlyList<Creature> _)
     {
-        FriezaBossVisuals.PlayAttackMotion(Creature, 34f);
+        FriezaBossVisuals.PlayPose(Creature, FriezaPose.Beam, 0.9f);
         FriezaVfxKit.PlayBolts(
             Creature,
             LivingPlayerCreatures(),
@@ -903,6 +918,7 @@ public sealed class FriezaBoss : CustomMonsterModel
 
     private async Task EmperorShockwave(IReadOnlyList<Creature> targets)
     {
+        FriezaBossVisuals.PlayPose(Creature, FriezaPose.Cast, 0.8f);
         FriezaBossVisuals.PlayShockwave(
             Creature,
             new Color(0.65f, 0.08f, 0.12f, 0.9f),
@@ -919,6 +935,7 @@ public sealed class FriezaBoss : CustomMonsterModel
 
     private async Task FinalBeam(IReadOnlyList<Creature> _)
     {
+        FriezaBossVisuals.PlayPose(Creature, FriezaPose.Beam, 0.85f);
         FriezaBossVisuals.PlayFriezaBeam(
             Creature,
             LivingPlayerCreatures(),
@@ -953,6 +970,7 @@ public sealed class FriezaBoss : CustomMonsterModel
         var power = (FriezaSupernovaChargePower)ModelDb.Power<FriezaSupernovaChargePower>().ToMutable();
         await KakarotPowerCmd.Apply(power, Creature, 1m, Creature, null);
         GetSupernovaPower()?.SetProgress(remainingChargeTurns, 0, SupernovaThreshold);
+        FriezaBossVisuals.PlayPose(Creature, FriezaPose.Cast, 1.4f);
         FriezaSupernovaVfx.PlayCharge(Creature, level: 1);
     }
 
@@ -966,6 +984,7 @@ public sealed class FriezaBoss : CustomMonsterModel
             size: 1.2f,
             arcHeight: 135f);
         // 第二回合的球更大更亮，读作「快满了」。
+        FriezaBossVisuals.PlayPose(Creature, FriezaPose.Cast, 1.4f);
         FriezaSupernovaVfx.PlayCharge(Creature, level: 2);
         await Attack(15, hitFx: "vfx/vfx_attack_blunt");
         FriezaSupernovaChargePower? power = GetSupernovaPower();
@@ -986,7 +1005,8 @@ public sealed class FriezaBoss : CustomMonsterModel
             Creature,
             new Color(1.5f, 0.35f, 0.05f, 1f),
             1.65f);
-        FriezaBossVisuals.PlayHeavyWindup(Creature, strongest: true, sound: null);
+        FriezaBossVisuals.PlayPose(Creature, FriezaPose.Cast, 0.8f);
+        FriezaBossVisuals.PlayHeavyWindup(Creature, strongest: true, sound: null, motion: FriezaHeavyMotion.None);
         // 处决：绕过格挡直接扣血，否则 2 回合蓄力会被一个格挡完全消化。
         foreach (Creature supernovaTarget in LivingPlayerCreatures())
         {

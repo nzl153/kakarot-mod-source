@@ -159,8 +159,8 @@
   "KAKAROTMOD-KAKAROT_BLOODLINE_TRAINING_PERSIST_POWER.description": "Internal: persists bloodline training progress during combat.",
   "KAKAROTMOD-KAKAROT_BLOODLINE_TRAINING_PERSIST_POWER.smartDescription": "Internal persistence.",
   "KAKAROTMOD-FRIEZA_EMPEROR_GUARD_POWER.title": "Emperor's Guard",
-  "KAKAROTMOD-FRIEZA_EMPEROR_GUARD_POWER.description": "While any Ginyu Force member is alive, Frieza takes 25% less damage from Attack cards. Defeat them all to remove this protection. Frieza calls Guldo and Recoome at the start of the fight, and summons Captain Ginyu, Burter and Jeice once he falls to half HP or below.",
-  "KAKAROTMOD-FRIEZA_EMPEROR_GUARD_POWER.smartDescription": "The Ginyu Force is still protecting Frieza. He takes {Reduction}% less damage from Attack cards. At half HP or below, he summons Captain Ginyu, Burter and Jeice.",
+  "KAKAROTMOD-FRIEZA_EMPEROR_GUARD_POWER.description": "While any Ginyu Force member is alive, Frieza takes 25% less damage from Attack cards. Defeat them all to remove this protection. Frieza calls Guldo and Recoome at the start of the fight. Once he falls to half HP or below, they withdraw and Captain Ginyu, Burter and Jeice take their place.",
+  "KAKAROTMOD-FRIEZA_EMPEROR_GUARD_POWER.smartDescription": "The Ginyu Force is still protecting Frieza. He takes {Reduction}% less damage from Attack cards. At half HP or below, Guldo and Recoome withdraw and Captain Ginyu, Burter and Jeice take their place.",
   "KAKAROTMOD-FRIEZA_GOLDEN_STAMINA_POWER.title": "Golden Stamina",
   "KAKAROTMOD-FRIEZA_GOLDEN_STAMINA_POWER.description": "Golden Frieza begins with 4 bonus Strength, then loses 1 after each of his actions. Survive the opening assault and he will steadily weaken. At 20% of his maximum HP he transforms into Black Frieza.",
   "KAKAROTMOD-FRIEZA_GOLDEN_STAMINA_POWER.smartDescription": "{Amount} bonus Strength remains. Frieza will lose 1 after his next action. He transforms into Black Frieza at 20% of his maximum HP.",
@@ -175,5 +175,14 @@
   "KAKAROTMOD-FRIEZA_BLACK_PRESSURE_POWER.smartDescription": "{Played} non-Basic {Played:plural:card|cards} played this turn. The first {SafeCards} are safe; the fourth and later Exhaust after resolving.",
   "KAKAROTMOD-KAKAROT_FIGHT_TOGETHER_POWER.title": "Fighting Side by Side",
   "KAKAROTMOD-KAKAROT_FIGHT_TOGETHER_POWER.description": "This turn, teammates' Attacks grant you rage, and spending rage grants Block to all teammates.",
-  "KAKAROTMOD-KAKAROT_FIGHT_TOGETHER_POWER.smartDescription": "Per stack: gain 1 rage whenever a teammate plays an Attack; whenever you spend 1 rage, all teammates gain 2 Block. {Amount} {Amount:plural:stack|stacks}."
+  "KAKAROTMOD-KAKAROT_FIGHT_TOGETHER_POWER.smartDescription": "Per stack: gain 1 rage whenever a teammate plays an Attack; whenever you spend 1 rage, all teammates gain 2 Block. {Amount} {Amount:plural:stack|stacks}.",
+  "KAKAROTMOD-FRIEZA_RECOOME_CHARGE_POWER.title": "Charging",
+  "KAKAROTMOD-FRIEZA_RECOOME_CHARGE_POWER.description": "Recoome is charging up. His next Heavy Blow deals {Heavy} damage. Break his [gold]Block[/gold] before then and the blow fizzles, dealing only {Broken} damage.",
+  "KAKAROTMOD-FRIEZA_RECOOME_CHARGE_POWER.smartDescription": "Break Recoome's [gold]Block[/gold] to cut his next Heavy Blow from {Heavy} to {Broken} damage.",
+  "KAKAROTMOD-FRIEZA_GINYU_BODY_CHANGE_POWER.title": "Body Change",
+  "KAKAROTMOD-FRIEZA_GINYU_BODY_CHANGE_POWER.description": "The first time Ginyu gives an order, if Burter & Jeice are alive, he swaps current HP with them. Happens only once.",
+  "KAKAROTMOD-FRIEZA_GINYU_BODY_CHANGE_POWER.smartDescription": "Next time Ginyu gives an order, if Burter & Jeice are alive, he swaps current HP with them. Happens only once.",
+  "KAKAROTMOD-FRIEZA_JEICE_COMBO_POWER.title": "Red-Blue Combo",
+  "KAKAROTMOD-FRIEZA_JEICE_COMBO_POWER.description": "If any damage from Jeice's Crusher Ball gets through your [gold]Block[/gold], Burter follows up with a full Purple Comet. If it is fully blocked, the comet is much weaker.",
+  "KAKAROTMOD-FRIEZA_JEICE_COMBO_POWER.smartDescription": "Fully block the Crusher Ball to weaken Burter's Purple Comet from 4×3 to 3×2."
 }

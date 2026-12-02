@@ -148,13 +148,17 @@ public static partial class KakarotCombatPresentation
 
             staticModel.Scale = KamehamehaPoseOriginalScales[id] * KamehamehaPoseScaleMultiplier;
             CrossfadeTexture(staticModel, poseTex, PoseCrossfadeSeconds);
+            var serial = NextPoseSerial(id);
 
             var tree = staticModel.GetTree();
             if (tree != null)
             {
                 tree.CreateTimer(KamehamehaPoseDurationSeconds).Timeout += () =>
                 {
-                    TryRestoreFromKamehamehaPose(staticModel);
+                    if (IsCurrentPose(id, serial))
+                    {
+                        TryRestoreFromKamehamehaPose(staticModel);
+                    }
                 };
             }
             else

@@ -162,3 +162,30 @@ public sealed class FriezaBlackPressurePower : KakarotPower
         await CardCmd.Exhaust(choiceContext, card);
     }
 }
+
+// 利库姆蓄力中：格挡被打破，下一次重击就泄劲。只用来显示和标记，逻辑在利库姆身上。
+public sealed class FriezaRecoomeChargePower : KakarotPower
+{
+    public override PowerType Type => PowerType.Buff;
+    public override PowerStackType StackType => PowerStackType.Single;
+
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+    [
+        new DynamicVar("Heavy", 20m),
+        new DynamicVar("Broken", 8m),
+    ];
+}
+
+// 基纽还没换过身。第一次号令时若巴特与吉斯存活，两边交换当前生命值。
+public sealed class FriezaGinyuBodyChangePower : KakarotPower
+{
+    public override PowerType Type => PowerType.Buff;
+    public override PowerStackType StackType => PowerStackType.Single;
+}
+
+// 巴特与吉斯的配合：粉碎球打穿格挡，紫色彗星才全力出手。
+public sealed class FriezaJeiceComboPower : KakarotPower
+{
+    public override PowerType Type => PowerType.Buff;
+    public override PowerStackType StackType => PowerStackType.Single;
+}

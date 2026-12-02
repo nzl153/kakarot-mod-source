@@ -40,11 +40,11 @@
   "KAKAROTMOD-KAKAROT_KORIN_TOWER_TRIAL.pages.TAKE_SENZU_JAR.description": "카린 님이 선두 항아리를 던져 준다. 당신은 항아리를 단단히 받아 들고, 목숨을 구해 줄 비상식량을 잘 챙겨 두었다.",
   "KAKAROTMOD-KAKAROT_KORIN_TOWER_TRIAL.pages.LEAVE.description": "당신은 시련을 다음으로 미루기로 했다. 카린 님은 수염을 쓰다듬으며 웃는 얼굴로 탑을 내려가는 당신을 배웅했다.",
   "KAKAROTMOD-KAKAROT_DAIMA_DEMON_REALM_GATE.title": "마계의 문",
-  "KAKAROTMOD-KAKAROT_DAIMA_DEMON_REALM_GATE.pages.INITIAL.description": "몸이 작아진 오공 앞에 마계로 통하는 문이 나타났다. 꼬마 계왕신이 문 옆에서 걸음을 멈춘다. “지나가면 생명력 일부를 잃지만, 제3의 눈의 힘을 얻을 수 있습니다.” 그의 손에 부드러운 빛이 모인다. “그 전에 상처부터 치료해 드릴까요?”",
+  "KAKAROTMOD-KAKAROT_DAIMA_DEMON_REALM_GATE.pages.INITIAL.description": "몸이 작아진 오공 앞에 마계로 통하는 문이 나타났다. 꼬마 계왕신이 문 옆에서 걸음을 멈춘다. “지나가면 체력 일부를 잃지만, 제3의 눈의 힘을 얻을 수 있습니다.” 그의 손에 부드러운 빛이 모인다. “그 전에 상처부터 치료해 드릴까요?”",
   "KAKAROTMOD-KAKAROT_DAIMA_DEMON_REALM_GATE.pages.INITIAL.options.ENTER_GATE.title": "마계의 문을 통과한다",
   "KAKAROTMOD-KAKAROT_DAIMA_DEMON_REALM_GATE.pages.INITIAL.options.ENTER_GATE.description": "최대 체력을 10 잃습니다. 제3의 눈을 얻습니다. 카카로트만 선택할 수 있습니다.",
   "KAKAROTMOD-KAKAROT_DAIMA_DEMON_REALM_GATE.pages.INITIAL.options.ACCEPT_HEALING.title": "계왕신의 치료를 받는다",
   "KAKAROTMOD-KAKAROT_DAIMA_DEMON_REALM_GATE.pages.INITIAL.options.ACCEPT_HEALING.description": "체력을 10 회복합니다.",
-  "KAKAROTMOD-KAKAROT_DAIMA_DEMON_REALM_GATE.pages.ENTER_GATE.description": "문을 통과하자 차가운 기운이 생명력 일부를 빼앗고, 손바닥 위의 제3의 눈이 떠졌다.",
+  "KAKAROTMOD-KAKAROT_DAIMA_DEMON_REALM_GATE.pages.ENTER_GATE.description": "문을 통과하자 차가운 기운이 체력 일부를 빼앗고, 손바닥 위의 제3의 눈이 떠졌다.",
   "KAKAROTMOD-KAKAROT_DAIMA_DEMON_REALM_GATE.pages.ACCEPT_HEALING.description": "계왕신이 상처에 손을 얹자 부드러운 빛이 천천히 통증을 가라앉혔다."
 }
