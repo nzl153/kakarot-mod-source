@@ -6,6 +6,7 @@
   "KAKAROTMOD-GRAVITY_TRAINING.HundredTimes": "100倍重力",
   "KAKAROTMOD.mod_title": "カカロット",
   "KAKAROTMOD-FRIEZA_FOR_ALL_CHARACTERS.title": "フリーザの挑戦を全キャラクターに開放（シングルプレイのみ／マルチではパーティーにカカロットが必要）",
+  "KAKAROTMOD-FRIEZA_REPEATABLE.title": "フリーザの挑戦を再発生可能に（無限系MOD向け・不具合注意・ソロ）",
   "KAKAROTMOD-DISABLE_EXTRA_EVENTS.title": "フリーザの挑戦以外の本MODイベントを無効化（シングルプレイのみ）",
   "KAKAROTMOD-GRAVITY_PANEL.title": "重力修行",
   "KAKAROTMOD-GRAVITY_PANEL.off": "敵が強くなる代わりに、カカロットは戦闘で修行の成果を得る。倍率が高いほど成果が増える。\n[color=#948c78]シングルプレイの新規ランのみ。アセンションと重複する。[/color]",

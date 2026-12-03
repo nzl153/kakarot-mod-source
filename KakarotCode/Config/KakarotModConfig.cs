@@ -25,6 +25,11 @@ public sealed class KakarotModConfig : SimpleModConfig
     public static bool FriezaForAllCharacters { get; set; }
 
     /// <summary>
+    /// 弗利萨挑战可在一局内重复出现，给会多次进入建筑师房间的无限类 mod 用。默认关闭，仅单人生效。
+    /// </summary>
+    public static bool FriezaRepeatable { get; set; }
+
+    /// <summary>
     /// 关闭弗利萨挑战以外的三个事件。使用负向开关以保证配置读取失败时回退为“保持事件启用”。
     /// 仅单人生效，因为联机各端独立执行 IsAllowed，配置不一致会使事件池分叉。
     /// </summary>

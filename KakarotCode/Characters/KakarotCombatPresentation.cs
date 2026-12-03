@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -106,7 +106,6 @@ public static partial class KakarotCombatPresentation
         "KAKAROTMOD-KAKAROT_WILD_GUARD",
         "KAKAROTMOD-KAKAROT_SAIYAN_GUARD",
         "KAKAROTMOD-KAKAROT_TOP_FIST",
-        "KAKAROTMOD-KAKAROT_INSTANT_TRANSMISSION",
         "KAKAROTMOD-KAKAROT_GREAT_APE_FORM",
         "KAKAROTMOD-KAKAROT_DAIMA_KAIOSHIN_SUPPORT",
     };
@@ -141,6 +140,9 @@ public static partial class KakarotCombatPresentation
         ["KAKAROTMOD-KAKAROT_ULTRA_INSTINCT_OMEN"] = (UltraInstinctTransformSfxPath, UltraInstinctTransformSfxNodeName),
         ["KAKAROTMOD-KAKAROT_PEAK_ULTRA_INSTINCT"] = (UltraInstinctTransformSfxPath, UltraInstinctTransformSfxNodeName),
         [NimbusCloudCardId] = (NimbusCloudSfxPath, NimbusCloudSfxNodeName),
+        [InstantTransmissionCardId] = (InstantTransmissionSfxPath, "InstantTransmissionSfx"),
+        [GokuStepCardId] = (InstantTransmissionSfxPath, "InstantTransmissionSfx"),
+        [KrillinCardId] = (KrillinRageSfxPath, "KrillinRageSfx"),
         ["KAKAROTMOD-KAKAROT_DAIMA_NIMBUS_DASH"] = (NimbusCloudSfxPath, NimbusCloudSfxNodeName),
     };
 
@@ -298,7 +300,7 @@ public static partial class KakarotCombatPresentation
                 PlaySolarFlareVfx(visualsRoot, staticModel);
             }
 
-            TryPlaySkillMoveVfx(player, cardEntryId, visualsRoot, staticModel);
+            TryPlaySkillMoveVfx(player, cardPlay, cardEntryId, visualsRoot, staticModel);
             TryPlayKiDiffusionVfx(player, cardPlay, cardEntryId, visualsRoot, staticModel);
             TryPlayChargeMotion(player.Creature, staticModel, cardEntryId);
 

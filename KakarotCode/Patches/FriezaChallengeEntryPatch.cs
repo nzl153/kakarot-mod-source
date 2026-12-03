@@ -53,7 +53,10 @@ public static class FriezaChallengeEntryPatch
             return true;
         }
 
-        if (runState.VisitedEventIds.Contains(ModelDb.Event<FriezaChallenge>().Id))
+        // 打过或拒绝过就不再来，免得和其他接管建筑师房间的 mod 来回抢。
+        // 单人可在设置里放开，给无限类 mod 的娱乐玩法用。
+        var repeatable = KakarotModConfig.FriezaRepeatable && RunManager.Instance.IsSingleplayerOrFakeMultiplayer;
+        if (!repeatable && runState.VisitedEventIds.Contains(ModelDb.Event<FriezaChallenge>().Id))
         {
             GD.Print("[Kakarot] FriezaGate: architect room reached -> SKIP(already-visited)");
             return true;

@@ -153,4 +153,39 @@ public static class KakarotFxKit
         tw.TweenProperty(ring, "modulate:a", 0f, life).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.In);
         FreeLater(ring, life + 0.05f);
     }
+
+    // 漫画拟声字：粗黑描边，弹出后略微右移淡掉。
+    public static void Onomatopoeia(Node2D layer, Vector2 at, string text, Font font, Color tint)
+    {
+        var label = new Label
+        {
+            Text = text,
+            ZIndex = 40,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        if (font != null)
+        {
+            label.AddThemeFontOverride("font", font);
+        }
+
+        label.AddThemeFontSizeOverride("font_size", 64);
+        label.AddThemeColorOverride("font_color", Colors.White.Lerp(tint, 0.25f));
+        label.AddThemeColorOverride("font_outline_color", new Color(0.05f, 0.05f, 0.08f));
+        label.AddThemeConstantOverride("outline_size", 16);
+        var holder = new Node2D { ZIndex = 40, Rotation = -0.18f };
+        layer.AddChild(holder);
+        holder.GlobalPosition = at;
+        holder.GlobalScale = Vector2.One;
+        holder.AddChild(label);
+        label.ResetSize();
+        label.Position = -label.Size / 2f;
+        holder.Scale = new Vector2(1.6f, 1.6f);
+        var tw = holder.CreateTween();
+        tw.TweenProperty(holder, "scale", Vector2.One, 0.1f).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+        tw.TweenInterval(0.32f);
+        tw.TweenProperty(holder, "modulate:a", 0f, 0.2f);
+        tw.Parallel().TweenProperty(holder, "position", holder.Position + new Vector2(24f, -8f), 0.2f);
+        FreeLater(holder, 0.75f);
+    }
 }

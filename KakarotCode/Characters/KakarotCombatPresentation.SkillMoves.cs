@@ -4,6 +4,8 @@ using Godot;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Localization;
+using KakarotMod.KakarotCode.Characters.Fx;
 using MegaCrit.Sts2.Core.Nodes.Vfx.Utilities;
 
 namespace KakarotMod.KakarotCode.Characters;
@@ -17,6 +19,21 @@ public static partial class KakarotCombatPresentation
     private const string LevitationCardId = "KAKAROTMOD-KAKAROT_LEVITATION";
     private const string SenzuBeanCardId = "KAKAROTMOD-KAKAROT_SENZU_BEAN";
     private const string ShareYourEnergyCardId = "KAKAROTMOD-KAKAROT_SHARE_YOUR_ENERGY";
+    private const string InstantTransmissionCardId = "KAKAROTMOD-KAKAROT_INSTANT_TRANSMISSION";
+    private const string GokuStepCardId = "KAKAROTMOD-KAKAROT_GOKU_STEP";
+    private const string KrillinCardId = "KAKAROTMOD-KAKAROT_YOU_KILLED_KRILLIN";
+    private const string TimeChamberCardId = "KAKAROTMOD-KAKAROT_HYPERBOLIC_TIME_CHAMBER";
+    private const string SenseKiCardId = "KAKAROTMOD-KAKAROT_SENSE_KI";
+    private const string TelekinesisCardId = "KAKAROTMOD-KAKAROT_TELEKINESIS";
+    private const string TransmitKiCardId = "KAKAROTMOD-KAKAROT_TRANSMIT_KI";
+    private const string SleepCardId = "KAKAROTMOD-KAKAROT_SLEEP";
+    private const string BigAppetiteCardId = "KAKAROTMOD-KAKAROT_BIG_APPETITE";
+    private const string SummonRuyiStaffCardId = "KAKAROTMOD-KAKAROT_SUMMON_RUYI_STAFF";
+    private const string QiqiMealCardId = "KAKAROTMOD-KAKAROT_QIQI_MEAL";
+    private const string InsightUltraInstinctCardId = "KAKAROTMOD-KAKAROT_INSIGHT_ULTRA_INSTINCT";
+    private const string InsightDivineRealmCardId = "KAKAROTMOD-KAKAROT_INSIGHT_DIVINE_REALM";
+    private const string InstantTransmissionSfxPath = "res://Kakarot/Audio/sfx/combat/skill/sfx_instant_transmission.ogg";
+    private const string KrillinRageSfxPath = "res://Kakarot/Audio/sfx/combat/skill/sfx_krillin_rage.ogg";
 
     private const string EyeBeamSfxPath = "res://Kakarot/Audio/sfx/frieza/energy_bolt.wav";
     private const string RoarSfxPath = "res://Kakarot/Audio/sfx/frieza/emperor_shockwave.wav";
@@ -44,7 +61,7 @@ public static partial class KakarotCombatPresentation
     private static readonly Color SenzuGlow = new(0.55f, 1f, 0.4f);
     private static readonly Color ShareEnergyGlow = new(0.7f, 0.9f, 1f);
 
-    private static void TryPlaySkillMoveVfx(Player player, string cardEntryId, Node visualsRoot, Sprite2D staticModel)
+    private static void TryPlaySkillMoveVfx(Player player, CardPlay cardPlay, string cardEntryId, Node visualsRoot, Sprite2D staticModel)
     {
         if (string.IsNullOrEmpty(cardEntryId) || visualsRoot is not Node2D anchor)
         {
@@ -67,6 +84,56 @@ public static partial class KakarotCombatPresentation
                     break;
                 case ShareYourEnergyCardId:
                     PlayShareEnergyVfx(anchor, staticModel);
+                    break;
+                case InstantTransmissionCardId:
+                    KakarotInstantTransmissionFx.Play(staticModel.GetParent() as Node2D ?? anchor, staticModel,
+                        new LocString("gameplay_ui", "KAKAROTMOD-INSTANT_TRANSMISSION_SFX").GetFormattedText(),
+                        KakarotScouter.FindUiFont(), AfterimageTint(player.Creature));
+                    break;
+                case GokuStepCardId:
+                    KakarotSkillCardFx.GokuStep(staticModel.GetParent() as Node2D ?? anchor, staticModel,
+                        KakarotFormVisuals.GetRestTransform(player.Creature).Pos, AfterimageTint(player.Creature));
+                    break;
+                case KrillinCardId:
+                    KakarotSkillCardFx.KrillinRage(staticModel.GetParent() as Node2D ?? anchor, staticModel,
+                        new LocString("gameplay_ui", "KAKAROTMOD-KRILLIN_RAGE_SFX").GetFormattedText(), KakarotScouter.FindUiFont());
+                    PlayImpactFeedback(ShakeStrength.Medium, ShakeDuration.Normal, hitStop: false);
+                    break;
+                case TimeChamberCardId:
+                    KakarotSkillCardFx.TimeChamber(staticModel.GetParent() as Node2D ?? anchor, staticModel);
+                    break;
+                case SenseKiCardId:
+                    KakarotSkillCardFx.SenseKi(anchor, staticModel, AfterimageTint(player.Creature) ?? ShareEnergyGlow);
+                    break;
+                case TelekinesisCardId:
+                    KakarotSkillCardFx.Telekinesis(anchor, staticModel);
+                    break;
+                case TransmitKiCardId:
+                    if (!TryGetCreatureChestWorld(player.Creature, out var from))
+                    {
+                        from = staticModel.GlobalPosition;
+                    }
+
+                    var to = cardPlay.Target != null && TryGetCreatureChestWorld(cardPlay.Target, out var ally) ? ally : from;
+                    KakarotSkillCardFx.TransmitKi(anchor, from, to, AfterimageTint(player.Creature) ?? ShareEnergyGlow);
+                    break;
+                case SleepCardId:
+                    KakarotSkillCardFx.Sleep(staticModel.GetParent() as Node2D ?? anchor, staticModel,
+                        KakarotFormVisuals.GetRestTransform(player.Creature).Pos, ResolveEyeWorld(staticModel), KakarotScouter.FindUiFont());
+                    break;
+                case BigAppetiteCardId:
+                    KakarotSkillCardFx.BigAppetite(staticModel.GetParent() as Node2D ?? anchor, staticModel, ResolveEyeWorld(staticModel),
+                        new LocString("gameplay_ui", "KAKAROTMOD-BIG_APPETITE_SFX").GetFormattedText(), KakarotScouter.FindUiFont());
+                    break;
+                case SummonRuyiStaffCardId:
+                    KakarotSkillCardFx.RuyiExtend(staticModel.GetParent() as Node2D ?? anchor, staticModel);
+                    break;
+                case QiqiMealCardId:
+                    KakarotSkillCardFx.QiqiMeal(staticModel.GetParent() as Node2D ?? anchor, staticModel);
+                    break;
+                case InsightUltraInstinctCardId:
+                case InsightDivineRealmCardId:
+                    KakarotSkillCardFx.SilverInsight(staticModel.GetParent() as Node2D ?? anchor, staticModel);
                     break;
             }
         }

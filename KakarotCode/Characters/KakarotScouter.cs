@@ -84,7 +84,7 @@ public static class KakarotScouter
     }
 
     // 拿战斗界面上一个现成文字控件的字体，跟着游戏语言走。
-    private static Font FindUiFont()
+    internal static Font FindUiFont()
     {
         var root = (Engine.GetMainLoop() as SceneTree)?.Root;
         var label = root?.FindChildren("*", "RichTextLabel", true, false).OfType<RichTextLabel>().FirstOrDefault();
