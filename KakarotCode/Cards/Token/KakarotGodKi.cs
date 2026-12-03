@@ -64,7 +64,7 @@ public class KakarotGodKi() : KakarotCard(2, CardType.Skill, CardRarity.Token, T
             return;
         }
 
-        await KakarotPowerCmd.Apply<KakarotGodKiRitualPower>(
+        await PowerCmd.Apply<KakarotGodKiRitualPower>(
             choiceContext,
             creature,
             nextPlays - current,

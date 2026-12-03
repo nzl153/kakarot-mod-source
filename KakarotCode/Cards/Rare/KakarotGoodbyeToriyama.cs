@@ -22,7 +22,7 @@ public class KakarotGoodbyeToriyama() : KakarotCard(0, CardType.Skill, CardRarit
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await KakarotPowerCmd.Apply<IntangiblePower>(choiceContext,
+        await PowerCmd.Apply<IntangiblePower>(choiceContext,
             Owner.Creature,
             DynamicVars["IntangiblePower"].BaseValue,
             Owner.Creature,

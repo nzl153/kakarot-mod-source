@@ -81,8 +81,8 @@ public class KakarotDestruction() : KakarotCard(3, CardType.Attack, CardRarity.T
                 await Cmd.Wait(KakarotDestructionFx.ImpactSeconds);
             })
             .Execute(choiceContext);
-        await KakarotPowerCmd.Apply<VulnerablePower>(choiceContext, cardPlay.Target, DynamicVars.Vulnerable.BaseValue, Owner.Creature, this);
-        await KakarotPowerCmd.Apply<DarkShacklesPower>(choiceContext, cardPlay.Target, DynamicVars["StrengthLoss"].BaseValue, Owner.Creature, this);
+        await PowerCmd.Apply<VulnerablePower>(choiceContext, cardPlay.Target, DynamicVars.Vulnerable.BaseValue, Owner.Creature, this);
+        await PowerCmd.Apply<DarkShacklesPower>(choiceContext, cardPlay.Target, DynamicVars["StrengthLoss"].BaseValue, Owner.Creature, this);
     }
 
     protected override void OnUpgrade()

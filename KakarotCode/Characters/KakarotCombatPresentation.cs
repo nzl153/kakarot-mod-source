@@ -11,6 +11,7 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Nodes.Vfx.Utilities;
+using KakarotMod.KakarotCode.Extensions;
 
 namespace KakarotMod.KakarotCode.Characters;
 
@@ -147,7 +148,7 @@ public static partial class KakarotCombatPresentation
     {
         try
         {
-            if (player?.Creature == null || cardPlay?.Card == null)
+            if (player == null || cardPlay?.Card == null)
             {
                 return;
             }
@@ -157,7 +158,7 @@ public static partial class KakarotCombatPresentation
                 return;
             }
 
-            if (!IsKakarot(player.Creature))
+            if (!player.Creature.IsKakarot())
             {
                 return;
             }
@@ -197,8 +198,8 @@ public static partial class KakarotCombatPresentation
                 // 残像拳本体留在原地变淡，出拳的是敌人身边的残像。
                 var isAfterimage = string.Equals(cardEntryId, AfterimageFistCardId, StringComparison.OrdinalIgnoreCase);
                 var isStandingStrike = IsStandingStrike(cardEntryId);
-                // 破坏站着伸掌，演出由卡牌 BeforeDamage 调起（PlayDestruction）。
-                var isDestruction = string.Equals(cardEntryId, DestructionCardId, StringComparison.OrdinalIgnoreCase);
+                // 破坏、舍我其谁站着放，演出由卡牌 BeforeDamage 调起。
+                var isDestruction = IsCardDrivenAttack(cardEntryId);
                 if (!isSpiritBomb && !isEyeBeam && !isAfterimage && !isStandingStrike && !isDestruction)
                 {
                     PlayWindupTween(staticModel, repeatCount, windupRest.Pos, windupRest.Scale, windupScaleMultiplier);
@@ -262,12 +263,6 @@ public static partial class KakarotCombatPresentation
                         TryPlayDragonFistVfx(player, cardPlay, visualsRoot, staticModel, ShenronWishDragonTint);
                     }
 
-                    // 自爆的炸点在自己身上，所以走这里而不是 WithHitVfxNode。
-                    if (string.Equals(cardEntryId, SelfDestructCardId, StringComparison.OrdinalIgnoreCase))
-                    {
-                        TryPlaySelfDestructVfx(player, visualsRoot, staticModel);
-                    }
-
                 }
 
                 return;
@@ -304,6 +299,7 @@ public static partial class KakarotCombatPresentation
             }
 
             TryPlaySkillMoveVfx(player, cardEntryId, visualsRoot, staticModel);
+            TryPlayKiDiffusionVfx(player, cardPlay, cardEntryId, visualsRoot, staticModel);
             TryPlayChargeMotion(player.Creature, staticModel, cardEntryId);
 
             if (IsDefenseCard(cardPlay.Card, cardEntryId))
@@ -330,8 +326,9 @@ public static partial class KakarotCombatPresentation
                 PlaySfx(visualsRoot, SkillSfxNodeName, SkillSfxPath, -5f, true);
             }
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotCombatPresentation.TryPlayAttackWindup failed: {ex.Message}");
         }
     }
 
@@ -378,17 +375,25 @@ public static partial class KakarotCombatPresentation
             PlaySfx(visualsRoot, DaimaKidTransformSfxNodeName, DaimaKidTransformSfxPath, -4f, false);
             KakarotDaimaShrinkFx.Play(staticModel);
         }
-        catch
+        catch (Exception ex)
         {
-            // Missing or freed visual nodes must not interrupt combat resolution.
+            GD.PrintErr($"[Kakarot][Vfx] KakarotCombatPresentation.TryPlayDaimaTransformation failed: {ex.Message}");
         }
+    }
+
+    // 主动扣血的招式（舍我其谁燃血、自爆自伤）有自己的演出，通用受击的后仰和受击姿势会和它打架。
+    private static readonly Dictionary<ulong, ulong> HitReactionMutedUntil = new();
+
+    private static void MuteHitReaction(Sprite2D staticModel, float seconds)
+    {
+        HitReactionMutedUntil[staticModel.GetInstanceId()] = Time.GetTicksMsec() + (ulong)(seconds * 1000f);
     }
 
     public static void TryPlayHitReaction(Creature creature)
     {
         try
         {
-            if (creature == null || !IsKakarot(creature))
+            if (creature == null || !creature.IsKakarot())
             {
                 return;
             }
@@ -401,14 +406,20 @@ public static partial class KakarotCombatPresentation
                 return;
             }
 
+            if (HitReactionMutedUntil.TryGetValue(staticModel.GetInstanceId(), out var mutedUntil) && Time.GetTicksMsec() < mutedUntil)
+            {
+                return;
+            }
+
             InterruptTransform(staticModel);
             var hitRest = KakarotFormVisuals.GetRestTransform(creature);
             PlayHitTween(staticModel, hitRest.Pos, hitRest.Scale);
             PlaySfx(visualsRoot, HitSfxNodeName, HitSfxPath, -5f, false);
             TrySwapToPose(creature, staticModel, KakarotFormVisuals.ResolveHurtPosePath(creature), 0.22f);
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotCombatPresentation.TryPlayHitReaction failed: {ex.Message}");
         }
     }
 
@@ -638,8 +649,9 @@ public static partial class KakarotCombatPresentation
 
             IdleTweens[id] = tween;
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotCombatPresentation.StartIdleBreathing failed: {ex.Message}");
         }
     }
 
@@ -782,14 +794,9 @@ public static partial class KakarotCombatPresentation
                 TryRestoreFromKamehamehaPose(staticModel);
             }
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotCombatPresentation.TrySwapToPose failed: {ex.Message}");
         }
-    }
-
-    private static bool IsKakarot(Creature creature)
-    {
-        var entry = creature.Player?.Character?.Id.Entry;
-        return !string.IsNullOrWhiteSpace(entry) && entry.Contains("kakarot", StringComparison.OrdinalIgnoreCase);
     }
 }

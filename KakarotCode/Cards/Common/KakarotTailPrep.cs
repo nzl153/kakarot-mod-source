@@ -24,7 +24,7 @@ public class KakarotTailPrep() : KakarotCard(0, CardType.Skill, CardRarity.Commo
     {
         var buff = (KakarotTailPrepPower)ModelDb.Power<KakarotTailPrepPower>().ToMutable();
         buff.Configure(DynamicVars["BonusDamage"].BaseValue);
-        await KakarotPowerCmd.Apply(choiceContext, buff, Owner.Creature, 1m, Owner.Creature, this);
+        await PowerCmd.Apply(choiceContext, buff, Owner.Creature, 1m, Owner.Creature, this);
     }
 
     protected override void OnUpgrade()

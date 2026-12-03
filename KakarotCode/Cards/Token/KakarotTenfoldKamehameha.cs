@@ -34,7 +34,7 @@ public class KakarotTenfoldKamehameha() : KakarotCard(2, CardType.Attack, CardRa
         get
         {
             _adjacentWildReady = TryWildHandNeighbors();
-            return base.IsPlayable && Owner?.Creature?.GetPower<KakarotSuperSaiyan4Power>() != null;
+            return base.IsPlayable && Owner?.Creature.GetPower<KakarotSuperSaiyan4Power>() != null;
         }
     }
 

@@ -30,9 +30,9 @@ public class KakarotHeartDisease() : KakarotCard(0, CardType.Skill, CardRarity.U
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await KakarotPowerCmd.Apply<WeakPower>(choiceContext, Owner.Creature, DynamicVars.Weak.BaseValue, Owner.Creature, this);
-        await KakarotPowerCmd.Apply<VulnerablePower>(choiceContext, Owner.Creature, DynamicVars.Vulnerable.BaseValue, Owner.Creature, this);
-        await KakarotPowerCmd.Apply<KakarotHeartDiseaseEnergyCapPower>(choiceContext, Owner.Creature, DynamicVars["KakarotHeartDiseaseEnergyCapPower"].BaseValue, Owner.Creature, this);
+        await PowerCmd.Apply<WeakPower>(choiceContext, Owner.Creature, DynamicVars.Weak.BaseValue, Owner.Creature, this);
+        await PowerCmd.Apply<VulnerablePower>(choiceContext, Owner.Creature, DynamicVars.Vulnerable.BaseValue, Owner.Creature, this);
+        await PowerCmd.Apply<KakarotHeartDiseaseEnergyCapPower>(choiceContext, Owner.Creature, DynamicVars["KakarotHeartDiseaseEnergyCapPower"].BaseValue, Owner.Creature, this);
         PlayerCmd.EndTurn(Owner, canBackOut: false);
     }
 

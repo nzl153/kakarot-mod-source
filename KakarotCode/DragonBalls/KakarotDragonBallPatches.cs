@@ -13,7 +13,7 @@ using MegaCrit.Sts2.Core.Nodes.Screens.Map;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.Core.Saves;
-using KakarotCharacter = KakarotMod.KakarotCode.Characters.Kakarot;
+using KakarotMod.KakarotCode.Extensions;
 
 namespace KakarotMod.KakarotCode.DragonBalls;
 
@@ -30,7 +30,7 @@ public static class KakarotDragonBallNewRunPatch
     {
         foreach (var player in state.Players)
         {
-            if (player.Character is not KakarotCharacter)
+            if (!player.IsKakarot())
             {
                 continue;
             }

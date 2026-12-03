@@ -24,7 +24,7 @@ public class KakarotFocusCharge() : KakarotCard(2, CardType.Skill, CardRarity.Un
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await KakarotPowerCmd.Apply<KakarotDoubleNextAttackPower>(choiceContext, Owner.Creature, 1, Owner.Creature, this);
+        await PowerCmd.Apply<KakarotDoubleNextAttackPower>(choiceContext, Owner.Creature, 1, Owner.Creature, this);
     }
 
     protected override void OnUpgrade()

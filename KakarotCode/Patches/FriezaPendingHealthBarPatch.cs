@@ -33,9 +33,9 @@ public static class FriezaPendingHealthBarPatch
             __instance.GetNodeOrNull<MegaLabel>("%HpLabel")?
                 .SetTextAutoSize($"0/{creature.MaxHp}");
         }
-        catch
+        catch (Exception ex)
         {
-            // Cosmetic only: never interrupt health bar or combat synchronization.
+            GD.PrintErr($"[Kakarot][Vfx] FriezaPendingHealthBarPatch.Postfix failed: {ex.Message}");
         }
     }
 }

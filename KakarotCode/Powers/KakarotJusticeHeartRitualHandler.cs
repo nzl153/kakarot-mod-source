@@ -17,7 +17,7 @@ public static class KakarotJusticeHeartRitualHandler
 
     public static async Task AddProgressAndResolve(PlayerChoiceContext choiceContext, Player owner, CardModel sourceCard, int progressToAdd)
     {
-        if (owner?.Creature == null || progressToAdd <= 0)
+        if (owner == null || progressToAdd <= 0)
         {
             return;
         }
@@ -67,7 +67,7 @@ public static class KakarotJusticeHeartRitualHandler
             return;
         }
 
-        await KakarotPowerCmd.Apply<KakarotJusticeHeartRitualPower>(
+        await PowerCmd.Apply<KakarotJusticeHeartRitualPower>(
             choiceContext,
             creature,
             next - current,

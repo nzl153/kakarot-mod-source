@@ -16,7 +16,7 @@ public sealed class KakarotHealingPod : KakarotRelic
             return;
         }
 
-        if (Owner?.Creature?.CurrentHp < Owner?.Creature?.MaxHp)
+        if (Owner?.Creature.CurrentHp < Owner?.Creature.MaxHp)
         {
             Flash();
             await CreatureCmd.Heal(Owner.Creature, 4m);

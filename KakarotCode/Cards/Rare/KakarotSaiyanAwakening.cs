@@ -19,7 +19,7 @@ public class KakarotSaiyanAwakening() : KakarotCard(3, CardType.Power, CardRarit
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await KakarotPowerCmd.Apply<KakarotSaiyanAwakeningPower>(choiceContext, Owner.Creature, DynamicVars["KakarotSaiyanAwakeningPower"].BaseValue, Owner.Creature, this);
+        await PowerCmd.Apply<KakarotSaiyanAwakeningPower>(choiceContext, Owner.Creature, DynamicVars["KakarotSaiyanAwakeningPower"].BaseValue, Owner.Creature, this);
     }
 
     protected override void OnUpgrade()

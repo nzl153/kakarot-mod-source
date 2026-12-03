@@ -33,11 +33,6 @@ public sealed class KaiokenPower : KakarotPower
         new KaiokenHpLossVar(),
     ];
 
-    public void Configure(int strengthBonus, int dexterityBonus, int hpLossPerTurn)
-    {
-        ConfigureTotals(strengthBonus, dexterityBonus, hpLossPerTurn, 1);
-    }
-
     public void ConfigureTotals(int totalStrengthBonus, int totalDexterityBonus, int totalHpLossPerTurn, int castCount)
     {
         AssertMutable();

@@ -138,8 +138,8 @@ public sealed class FriezaBlackPressurePower : KakarotPower
 
         // 阶段 3 的持续压力：每回合补 1 层。虚弱/易伤是回合计数，回合结束会自动扣 1，
         // 所以这里是"维持常驻 1 层"，不是叠强度（倍率写死 0.75 / 1.5）。
-        await KakarotPowerCmd.Apply<WeakPower>(choiceContext, player.Creature, 1m, Owner, null);
-        await KakarotPowerCmd.Apply<VulnerablePower>(choiceContext, player.Creature, 1m, Owner, null);
+        await PowerCmd.Apply<WeakPower>(choiceContext, player.Creature, 1m, Owner, null);
+        await PowerCmd.Apply<VulnerablePower>(choiceContext, player.Creature, 1m, Owner, null);
     }
 
     public override async Task AfterCardPlayedLate(PlayerChoiceContext choiceContext, CardPlay cardPlay)

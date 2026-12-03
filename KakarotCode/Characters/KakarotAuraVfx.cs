@@ -70,9 +70,9 @@ internal sealed partial class KakarotAuraVfx : Node2D
 
             aura.Restart(playback, target, waitForSuccessfulForm);
         }
-        catch
+        catch (Exception ex)
         {
-            // 表现异常不得中断出牌。
+            GD.PrintErr($"[Kakarot][Vfx] KakarotAuraVfx.TryPlay failed: {ex.Message}");
         }
     }
 
@@ -106,8 +106,9 @@ internal sealed partial class KakarotAuraVfx : Node2D
                 aura._formRefreshPending = true;
             }
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotAuraVfx.NotifyFormChangedDeferred failed: {ex.Message}");
         }
     }
 
@@ -123,8 +124,9 @@ internal sealed partial class KakarotAuraVfx : Node2D
 
             parent.GetNodeOrNull<KakarotAuraVfx>(KakarotAuraConfig.NodeName)?.FreeLayers();
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotAuraVfx.Stop failed: {ex.Message}");
         }
     }
 

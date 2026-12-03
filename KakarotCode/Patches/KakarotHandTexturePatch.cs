@@ -3,6 +3,7 @@ using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Assets;
 using MegaCrit.Sts2.Core.Models;
+using KakarotMod.KakarotCode.Extensions;
 
 namespace KakarotMod.KakarotCode.Patches;
 
@@ -38,8 +39,7 @@ public static class KakarotHandTexturePatch
 
     private static Texture2D ResolveHandTexture(CharacterModel model, string suffix, Texture2D fallback)
     {
-        var entry = model?.Id.Entry;
-        if (string.IsNullOrWhiteSpace(entry) || !entry.Contains("kakarot", StringComparison.OrdinalIgnoreCase))
+        if (!model.IsKakarot())
         {
             return fallback;
         }

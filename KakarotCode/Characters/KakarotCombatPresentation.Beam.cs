@@ -34,7 +34,7 @@ public static partial class KakarotCombatPresentation
     {
         try
         {
-            if (player?.Creature == null)
+            if (player == null)
             {
                 return;
             }

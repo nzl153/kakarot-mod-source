@@ -6,6 +6,7 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Nodes.Combat;
+using KakarotMod.KakarotCode.Extensions;
 
 namespace KakarotMod.KakarotCode.Patches;
 
@@ -26,7 +27,7 @@ public static class KakarotEnergyCounterColorPatch
         try
         {
             var player = Traverse.Create(__instance).Field("_player").GetValue<Player>();
-            if (!IsKakarot(player))
+            if (!player.IsKakarot())
             {
                 return;
             }
@@ -46,15 +47,10 @@ public static class KakarotEnergyCounterColorPatch
                 frontParticles.Color = BurstTint;
             }
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotEnergyCounterColorPatch.Postfix failed: {ex.Message}");
         }
-    }
-
-    private static bool IsKakarot(Player p)
-    {
-        var id = p?.Character?.Id.Entry;
-        return !string.IsNullOrWhiteSpace(id) && id.Contains("kakarot", StringComparison.OrdinalIgnoreCase);
     }
 
     private static void ForceReplaceEnergyCounterTextures(NEnergyCounter counter)
@@ -74,7 +70,7 @@ public static class KakarotStarCounterScalePatch
     {
         try
         {
-            if (!IsKakarot(player))
+            if (!player.IsKakarot())
             {
                 return;
             }
@@ -85,15 +81,10 @@ public static class KakarotStarCounterScalePatch
             __instance.Position += new Vector2(0f, 16f);
             __instance.SetMeta("kakarot_star_scaled", true);
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotStarCounterScalePatch.Postfix failed: {ex.Message}");
         }
-    }
-
-    private static bool IsKakarot(Player p)
-    {
-        var id = p?.Character?.Id.Entry;
-        return !string.IsNullOrWhiteSpace(id) && id.Contains("kakarot", StringComparison.OrdinalIgnoreCase);
     }
 }
 
@@ -111,8 +102,7 @@ public static class KakarotStarCounterScaleRuntimePatch
             }
 
             var player = Traverse.Create(__instance).Field("_player").GetValue<Player>();
-            var id = player?.Character?.Id.Entry;
-            if (string.IsNullOrWhiteSpace(id) || !id.Contains("kakarot", StringComparison.OrdinalIgnoreCase))
+            if (!player.IsKakarot())
             {
                 return;
             }
@@ -123,8 +113,14 @@ public static class KakarotStarCounterScaleRuntimePatch
             __instance.Position += new Vector2(0f, 16f);
             __instance.SetMeta("kakarot_star_scaled", true);
         }
-        catch
+        catch (Exception ex)
         {
+            // 每帧都会进来，失败了下帧照样重试；日志每个计数器只打一次，免得刷屏。
+            if (!__instance.HasMeta("kakarot_star_scale_logged"))
+            {
+                __instance.SetMeta("kakarot_star_scale_logged", true);
+                GD.PrintErr($"[Kakarot][Vfx] KakarotStarCounterScaleRuntimePatch.Postfix failed: {ex.Message}");
+            }
         }
     }
 }
@@ -143,8 +139,7 @@ public static class KakarotStarGainVfxPatch
             }
 
             var player = Traverse.Create(__instance).Field("_player").GetValue<Player>();
-            var id = player?.Character?.Id.Entry;
-            if (string.IsNullOrWhiteSpace(id) || !id.Contains("kakarot", StringComparison.OrdinalIgnoreCase))
+            if (!player.IsKakarot())
             {
                 return;
             }
@@ -159,8 +154,9 @@ public static class KakarotStarGainVfxPatch
 
             KakarotKiGainFx.Play(__instance);
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotStarGainVfxPatch.Postfix failed: {ex.Message}");
         }
     }
 }

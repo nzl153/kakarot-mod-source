@@ -29,7 +29,7 @@ public class KakarotStomp() : KakarotCard(0, CardType.Attack, CardRarity.Common,
             .WithHitFx("vfx/vfx_heavy_blunt", null, "blunt_attack.mp3")
             .WithHitVfxSpawnedAtBase()
             .Execute(choiceContext);
-        await KakarotPowerCmd.Apply<WeakPower>(choiceContext, CombatState.HittableEnemies, DynamicVars.Weak.BaseValue, Owner.Creature, this);
+        await PowerCmd.Apply<WeakPower>(choiceContext, CombatState.HittableEnemies, DynamicVars.Weak.BaseValue, Owner.Creature, this);
     }
 
     protected override void OnUpgrade()

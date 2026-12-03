@@ -26,6 +26,7 @@ using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Saves;
 using MegaCrit.Sts2.Core.Saves.Runs;
 using MegaCrit.Sts2.Core.Entities.Players;
+using KakarotMod.KakarotCode.Extensions;
 
 namespace KakarotMod.KakarotCode.Relics;
 
@@ -57,6 +58,7 @@ public class SaiyanBlood : KakarotRelic
         }
     }
 
+    // 现在没有代码读写这两个值；字段留着是为了兼容旧存档，别删也别改名。
     [SavedProperty(SerializationCondition.SaveIfNotTypeDefault)]
     private int _dragonFistBurstBonusThisRun { get; set; }
 
@@ -74,10 +76,6 @@ public class SaiyanBlood : KakarotRelic
     [SavedProperty(SerializationCondition.SaveIfNotTypeDefault)]
     private int _whoElseButMePlayCountThisRun { get; set; }
 
-    public int DragonFistBurstBonusThisRun => _dragonFistBurstBonusThisRun;
-
-    public int WhoElseButMePlayCountThisRun => _whoElseButMePlayCountThisRun;
-
     // Support both the starter relic and its boss-relic replacement.
     public static SaiyanBlood ResolveBloodlineRelic(Player owner)
     {
@@ -89,17 +87,6 @@ public class SaiyanBlood : KakarotRelic
         return owner.GetRelic<SaiyanBlood>() ?? owner.GetRelic<KakarotLegendaryLineage>();
     }
 
-    public void AddDragonFistBurstBonusThisRun(int amount)
-    {
-        if (amount <= 0)
-        {
-            return;
-        }
-
-        AssertMutable();
-        _dragonFistBurstBonusThisRun += amount;
-    }
-
     public void AddWishGoldPendingThisCombat(int amount)
     {
         if (amount <= 0)
@@ -109,12 +96,6 @@ public class SaiyanBlood : KakarotRelic
 
         AssertMutable();
         _wishGoldPendingThisCombat += amount;
-    }
-
-    public void RegisterWhoElseButMePlayed()
-    {
-        AssertMutable();
-        _whoElseButMePlayCountThisRun++;
     }
 
     public int GodKiBonusPercentThisTurn => _godKiBonusPercentThisTurn;
@@ -183,7 +164,7 @@ public class SaiyanBlood : KakarotRelic
 
     private async Task FlushSuperSaiyanTransformFollowupAsync(Player player, CardModel playedTransformCard)
     {
-        if (!CombatManager.Instance.IsInProgress || player.PlayerCombatState == null || player.Creature?.CombatState == null)
+        if (!CombatManager.Instance.IsInProgress || player.PlayerCombatState == null || player.Creature.CombatState == null)
         {
             return;
         }
@@ -202,7 +183,7 @@ public class SaiyanBlood : KakarotRelic
 
     private async Task TryBloodlinePostCombatHealAsync()
     {
-        if (Owner?.Creature == null)
+        if (Owner == null)
         {
             return;
         }
@@ -233,7 +214,7 @@ public class SaiyanBlood : KakarotRelic
         Creature dealer,
         CardModel cardSource)
     {
-        if (Owner?.Creature == null || target != Owner.Creature)
+        if (Owner == null || target != Owner.Creature)
         {
             return;
         }
@@ -264,13 +245,13 @@ public class SaiyanBlood : KakarotRelic
         // Event/self damage outside combat has no combat state; skip rage gain there.
         if (creature == Owner?.Creature && delta < 0 && CombatManager.Instance.IsInProgress && creature.CombatState != null)
         {
-            if (Owner.Character is KakarotCharacter)
+            if (Owner.IsKakarot())
             {
                 KakarotCombatPresentation.TryPlayHitReaction(creature);
             }
 
             // 此钩子没有伤害来源，因此不处理怒气；怒气在 AfterDamageReceived 中结算。
-            if (Owner.Character is KakarotCharacter)
+            if (Owner.IsKakarot())
             {
                 await KakarotUltraInstinctTriggerHelper.OnPlayerTookHpLoss(Owner, creature, creature.CombatState, delta);
             }
@@ -370,7 +351,7 @@ public class SaiyanBlood : KakarotRelic
         _pendingOpeningCombatRage = false;
         _nearDeathBoostApplied = false;
         Status = RelicStatus.Normal;
-        if (Owner?.Creature != null)
+        if (Owner != null)
         {
             await PowerCmd.Remove<KakarotJusticeHeartRitualPower>(Owner.Creature);
             await PowerCmd.Remove<KakarotGodKiRitualPower>(Owner.Creature);

@@ -42,21 +42,10 @@ public sealed class KakarotGodKiRitualPower : KakarotPower
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new DynamicVar("Progress", 0m)];
 
-    public void Configure(int plays)
-    {
-        AssertMutable();
-        DynamicVars["Progress"].BaseValue = System.Math.Clamp(plays, 0, 2);
-    }
-
     public override Task AfterApplied(Creature applier, CardModel cardSource)
     {
         DynamicVars["Progress"].BaseValue = Progress;
         InvokeDisplayAmountChanged();
-        return Task.CompletedTask;
-    }
-
-    public override Task AfterRemoved(Creature oldOwner)
-    {
         return Task.CompletedTask;
     }
 }

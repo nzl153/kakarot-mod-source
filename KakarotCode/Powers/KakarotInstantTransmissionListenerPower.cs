@@ -30,7 +30,7 @@ public sealed class KakarotInstantTransmissionListenerPower : KakarotPower
     internal static async Task AppendDexPowerAsync(PlayerChoiceContext choiceContext, Creature creature, CardModel source)
     {
         // Counter stacking avoids a remove/apply gap between awaited callbacks.
-        await KakarotPowerCmd.Apply<KakarotInstantTransmissionDexPower>(choiceContext, creature, 1m, creature, source);
+        await PowerCmd.Apply<KakarotInstantTransmissionDexPower>(choiceContext, creature, 1m, creature, source);
     }
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, System.Collections.Generic.IEnumerable<MegaCrit.Sts2.Core.Entities.Creatures.Creature> participants)

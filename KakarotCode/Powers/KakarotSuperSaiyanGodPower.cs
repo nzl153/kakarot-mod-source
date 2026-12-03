@@ -18,9 +18,6 @@ public sealed class KakarotSuperSaiyanGodPower : KakarotPower
     private const int StatBonus = 8;
     private const int DexterityBonus = 5;
 
-    private int _strengthBonus = StatBonus;
-    private int _dexterityBonus = DexterityBonus;
-
     public override MegaCrit.Sts2.Core.Entities.Powers.PowerInstanceType InstanceType => MegaCrit.Sts2.Core.Entities.Powers.PowerInstanceType.Instanced;
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
@@ -33,8 +30,8 @@ public sealed class KakarotSuperSaiyanGodPower : KakarotPower
 
     public override async Task BeforeApplied(Creature target, decimal amount, Creature applier, CardModel cardSource)
     {
-        await KakarotPowerCmd.Apply<StrengthPower>(target, _strengthBonus, target, cardSource);
-        await KakarotPowerCmd.Apply<DexterityPower>(target, _dexterityBonus, target, cardSource);
+        await KakarotPowerCmd.Apply<StrengthPower>(target, StatBonus, target, cardSource);
+        await KakarotPowerCmd.Apply<DexterityPower>(target, DexterityBonus, target, cardSource);
     }
 
     public override Task AfterApplied(Creature applier, CardModel cardSource)
@@ -45,8 +42,8 @@ public sealed class KakarotSuperSaiyanGodPower : KakarotPower
 
     public override async Task AfterRemoved(Creature oldOwner)
     {
-        await KakarotPowerCmd.Apply<StrengthPower>(oldOwner, -_strengthBonus, oldOwner, null);
-        await KakarotPowerCmd.Apply<DexterityPower>(oldOwner, -_dexterityBonus, oldOwner, null);
+        await KakarotPowerCmd.Apply<StrengthPower>(oldOwner, -StatBonus, oldOwner, null);
+        await KakarotPowerCmd.Apply<DexterityPower>(oldOwner, -DexterityBonus, oldOwner, null);
         KakarotFormVisuals.Refresh(oldOwner);
     }
 
@@ -70,12 +67,6 @@ public sealed class KakarotSuperSaiyanGodPower : KakarotPower
 
         modifiedCost = Math.Max(0m, originalCost - 1m);
         return modifiedCost != originalCost;
-    }
-
-    public override bool TryModifyStarCost(CardModel card, decimal originalCost, out decimal modifiedCost)
-    {
-        modifiedCost = originalCost;
-        return false;
     }
 
     private bool IsOwnersCardInHandOrPlay(CardModel card)

@@ -1,10 +1,10 @@
 using System.Linq;
 using HarmonyLib;
 using KakarotMod.KakarotCode.Events;
-using KakarotCharacter = KakarotMod.KakarotCode.Characters.Kakarot;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Runs;
+using KakarotMod.KakarotCode.Extensions;
 
 namespace KakarotMod.KakarotCode.Patches;
 // BaseLib normally registers these events before shuffling. This remains as a
@@ -15,7 +15,7 @@ public static class KakarotTournamentCafeteriaPoolPatch
     private static void Postfix(RunManager __instance)
     {
         var state = Traverse.Create(__instance).Property<RunState>("State").Value;
-        if (state == null || !state.Players.Any(static p => p.Character is KakarotCharacter))
+        if (state == null || !state.Players.Any(static p => p.IsKakarot()))
         {
             return;
         }

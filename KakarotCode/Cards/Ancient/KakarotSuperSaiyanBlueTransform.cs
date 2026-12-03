@@ -19,12 +19,6 @@ public class KakarotSuperSaiyanBlueTransform() : KakarotCard(0, CardType.Skill, 
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        if (Owner?.Creature == null)
-        {
-            GD.PrintErr("[Kakarot] SuperSaiyanBlueTransform aborted: owner/creature is null.");
-            return;
-        }
-
         var creature = Owner.Creature;
 
         if (creature.HasPower<KakarotSuperSaiyanBluePower>())
@@ -36,7 +30,7 @@ public class KakarotSuperSaiyanBlueTransform() : KakarotCard(0, CardType.Skill, 
         await KakarotUltraInstinctTriggerHelper.RemoveAllTransformPowers(creature);
 
         var blue = (KakarotSuperSaiyanBluePower)ModelDb.Power<KakarotSuperSaiyanBluePower>().ToMutable();
-        await KakarotPowerCmd.Apply(choiceContext, blue, creature, 1, creature, this);
+        await PowerCmd.Apply(choiceContext, blue, creature, 1, creature, this);
 
         KakarotFormVisuals.Refresh(creature);
 

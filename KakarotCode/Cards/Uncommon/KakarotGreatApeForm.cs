@@ -1,9 +1,7 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using BaseLib.Utils;
 using KakarotMod.KakarotCode.Cards.Token;
-using KakarotMod.KakarotCode.Helpers;
 using KakarotMod.KakarotCode.Wild;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -30,19 +28,7 @@ public class KakarotGreatApeForm() : KakarotCard(2, CardType.Skill, CardRarity.U
     {
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, cardPlay);
 
-        // 与激发野性同因：结算期间自己还在手牌里，按 Count 算会要求选一张选不出来的牌。
-        var selectableCount = Owner.PlayerCombatState.Hand.Cards.Count(c => c != this);
-        var pickCount = System.Math.Min((int)DynamicVars["WildPicks"].BaseValue, selectableCount);
-        if (pickCount > 0)
-        {
-            var chosen = await KakarotCardSelectHelper.FromHandSelectRangeAsync(choiceContext, Owner, 0, pickCount, this);
-
-            foreach (var card in chosen.Where(c => c != null && c != this).Take(pickCount))
-            {
-                card.AddKeyword(KakarotWildKeyword.Wild);
-                KakarotWildHelper.EnsureWildActsUpgradedIfSs4(Owner, card);
-            }
-        }
+        await KakarotWildHelper.GrantWildToSelectedHandCardsAsync(choiceContext, Owner, this, (int)DynamicVars["WildPicks"].BaseValue);
 
         var outOfControl = CombatState.CreateCard<KakarotOutOfControl>(Owner);
         await CardPileCmd.AddGeneratedCardToCombat(outOfControl, PileType.Draw, Owner);

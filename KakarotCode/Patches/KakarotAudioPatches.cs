@@ -1,8 +1,10 @@
+using Godot;
 using System;
 using HarmonyLib;
 using KakarotMod.KakarotCode.Helpers;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Nodes.Screens.CharacterSelect;
+using KakarotMod.KakarotCode.Extensions;
 
 namespace KakarotMod.KakarotCode.Patches;
 
@@ -32,9 +34,9 @@ public static class KakarotAudioPatches
                 return false;   // 拦下原生，避免响原版擦除音。
             }
         }
-        catch
+        catch (Exception ex)
         {
-            // 纯表现：异常不拦原生。
+            GD.PrintErr($"[Kakarot][Vfx] KakarotAudioPatches.SfxPlayPrefix failed: {ex.Message}");
         }
 
         return true;
@@ -46,16 +48,14 @@ public static class KakarotAudioPatches
     {
         try
         {
-            var entry = __instance?.Character?.Id.Entry;
-            if (!string.IsNullOrWhiteSpace(entry)
-                && entry.Contains("kakarot", StringComparison.OrdinalIgnoreCase))
+            if (__instance?.Character.IsKakarot() == true)
             {
                 KakarotAudio.PlayVoice("voice/select_voice.wav");
             }
         }
-        catch
+        catch (Exception ex)
         {
-            // 纯表现。
+            GD.PrintErr($"[Kakarot][Vfx] KakarotAudioPatches.SelectPostfix failed: {ex.Message}");
         }
     }
 }

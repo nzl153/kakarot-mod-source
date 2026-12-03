@@ -14,7 +14,7 @@ public class KakarotDaimaTransform() : KakarotCard(0, CardType.Skill, CardRarity
     public override bool CanBeGeneratedByModifiers => false;
 
     protected override bool IsPlayable =>
-        base.IsPlayable && Owner?.Creature != null && KakarotDaima.CanTransformFurther(Owner.Creature);
+        base.IsPlayable && Owner != null && KakarotDaima.CanTransformFurther(Owner.Creature);
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

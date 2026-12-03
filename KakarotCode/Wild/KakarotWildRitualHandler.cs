@@ -10,6 +10,7 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
+using KakarotMod.KakarotCode.Extensions;
 
 namespace KakarotMod.KakarotCode.Wild;
 
@@ -77,7 +78,7 @@ internal static class KakarotWildRitualHandler
             }
         }
 
-        await KakarotPowerCmd.Apply<KakarotWildRitualPower>(
+        await PowerCmd.Apply<KakarotWildRitualPower>(
             choiceContext,
             creature,
             next - current,

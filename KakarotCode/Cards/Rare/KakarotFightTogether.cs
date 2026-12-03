@@ -6,6 +6,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Commands;
 
 namespace KakarotMod.KakarotCode.Cards.Rare;
 
@@ -28,7 +29,7 @@ public class KakarotFightTogether() : KakarotCard(2, CardType.Skill, CardRarity.
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await KakarotPowerCmd.Apply<KakarotFightTogetherPower>(
+        await PowerCmd.Apply<KakarotFightTogetherPower>(
             choiceContext,
             Owner.Creature,
             1m,
@@ -38,7 +39,7 @@ public class KakarotFightTogether() : KakarotCard(2, CardType.Skill, CardRarity.
 
     private bool HasLivingTeammate()
     {
-        var combatState = Owner?.Creature?.CombatState;
+        var combatState = Owner?.Creature.CombatState;
         return combatState != null
             && combatState.Players.Any(player => player != Owner
                 && player.Creature.IsAlive

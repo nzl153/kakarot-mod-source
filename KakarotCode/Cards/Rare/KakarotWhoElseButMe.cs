@@ -13,6 +13,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 using KakarotMod.KakarotCode.Characters;
+using KakarotMod.KakarotCode.Characters.Fx;
 
 namespace KakarotMod.KakarotCode.Cards.Rare;
 
@@ -34,18 +35,15 @@ public class KakarotWhoElseButMe() : KakarotCard(0, CardType.Attack, CardRarity.
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        var hpCost = KakarotTrainingSelfHpCost.Resolve(HpCostBase, Owner.Creature);
-
-        await KakarotBetaCompat.DamageFromCard(
-            choiceContext,
-            Owner.Creature,
-            hpCost,
-            ValueProp.Unblockable | ValueProp.Unpowered,
-            Owner.Creature,
-            this,
-            cardPlay);
+        KakarotCombatPresentation.PlayWhoElseButMeBurn(Owner);
+        await KakarotTrainingSelfHpCost.PayAsync(choiceContext, this, cardPlay, HpCostBase);
 
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromKakarotCard(this, cardPlay).TargetingAllOpponents(CombatState)
+            .BeforeDamage(async () =>
+            {
+                KakarotCombatPresentation.PlayWhoElseButMeWave(Owner, second: false);
+                await Cmd.Wait(KakarotSignatureFx.WaveHitSeconds);
+            })
             .WithHitFx(null, null, "blunt_attack.mp3")
             .WithHitVfxNode(KakarotCombatPresentation.KiHit(KiHitStyle.Fist, 1.20f))
             .Execute(choiceContext);
@@ -53,6 +51,11 @@ public class KakarotWhoElseButMe() : KakarotCard(0, CardType.Attack, CardRarity.
         if (IsAtOrBelowHalfHp(Owner.Creature))
         {
             await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromKakarotCard(this, cardPlay).TargetingAllOpponents(CombatState)
+                .BeforeDamage(async () =>
+                {
+                    KakarotCombatPresentation.PlayWhoElseButMeWave(Owner, second: true);
+                    await Cmd.Wait(KakarotSignatureFx.WaveHitSeconds);
+                })
                 .WithHitFx(null, null, "blunt_attack.mp3")
                 .WithHitVfxNode(KakarotCombatPresentation.KiHit(KiHitStyle.Fist, 1.20f))
                 .Execute(choiceContext);

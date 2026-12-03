@@ -31,7 +31,7 @@ public class KakarotInstantTransmission() : KakarotCard(0, CardType.Skill, CardR
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, cardPlay);
 
         var listener = (KakarotInstantTransmissionListenerPower)ModelDb.Power<KakarotInstantTransmissionListenerPower>().ToMutable();
-        await KakarotPowerCmd.Apply(choiceContext, listener, Owner.Creature, 1m, Owner.Creature, this);
+        await PowerCmd.Apply(choiceContext, listener, Owner.Creature, 1m, Owner.Creature, this);
     }
 
     protected override void OnUpgrade()

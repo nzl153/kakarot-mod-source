@@ -21,6 +21,6 @@ public sealed class KakarotDaimaTailPower : KakarotPower
     public override decimal ModifyDamageAdditive(Creature target, decimal amount, ValueProp props, Creature dealer, CardModel cardSource)
 #endif
     {
-        return dealer == Owner && KakarotDaimaStagePower.IsPoweredAttackSafe(props) ? Amount : 0m;
+        return dealer == Owner && props.IsPoweredAttack() ? Amount : 0m;
     }
 }

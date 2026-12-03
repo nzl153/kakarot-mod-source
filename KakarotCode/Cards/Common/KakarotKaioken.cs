@@ -43,7 +43,7 @@ public class KakarotKaioken() : KakarotCard(0, CardType.Skill, CardRarity.Uncomm
         var kaiokenPower = (KaiokenPower)ModelDb.Power<KaiokenPower>().ToMutable();
         kaiokenPower.ConfigureTotals(totalStrength, totalDexterity, totalHpLoss, castCount);
 
-        await KakarotPowerCmd.Apply(choiceContext, kaiokenPower, Owner.Creature, totalTurns, Owner.Creature, this);
+        await PowerCmd.Apply(choiceContext, kaiokenPower, Owner.Creature, totalTurns, Owner.Creature, this);
     }
 
     protected override void OnUpgrade()

@@ -60,8 +60,9 @@ public static partial class KakarotCombatPresentation
                 }
             }));
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotCombatPresentation.PlaySolarFlareVfx failed: {ex.Message}");
         }
     }
 
@@ -147,8 +148,9 @@ public static partial class KakarotCombatPresentation
                         SpawnPunchWindStreak(anchor, staticModel, staticModel.FlipH ? -1f : 1f);
                     }
                 }
-                catch
+                catch (Exception ex)
                 {
+                    GD.PrintErr($"[Kakarot][Vfx] KakarotCombatPresentation.ScheduleMeleeImpactFx failed: {ex.Message}");
                 }
             };
 
@@ -162,9 +164,9 @@ public static partial class KakarotCombatPresentation
                         SpawnMeleeImpactFx(enemy);
                     }
                 }
-                catch
+                catch (Exception ex)
                 {
-                    // Ignore optional presentation failures.
+                    GD.PrintErr($"[Kakarot][Vfx] KakarotCombatPresentation.ScheduleMeleeImpactFx failed: {ex.Message}");
                 }
             };
         }
@@ -227,8 +229,9 @@ public static partial class KakarotCombatPresentation
                 };
             }
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotCombatPresentation.SpawnPunchWindStreak failed: {ex.Message}");
         }
     }
 
@@ -312,8 +315,9 @@ public static partial class KakarotCombatPresentation
                 };
             }
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotCombatPresentation.SpawnMeleeImpactFx failed: {ex.Message}");
         }
     }
 }

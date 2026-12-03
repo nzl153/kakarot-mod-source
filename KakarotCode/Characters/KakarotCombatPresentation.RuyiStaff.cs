@@ -33,7 +33,7 @@ public static partial class KakarotCombatPresentation
         const float padding = 150f;
 
         centerX = 0f;
-        var combatState = player?.Creature?.CombatState;
+        var combatState = player?.Creature.CombatState;
         var room = NCombatRoom.Instance;
         if (combatState == null || room == null)
         {

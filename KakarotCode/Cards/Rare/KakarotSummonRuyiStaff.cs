@@ -39,6 +39,6 @@ public class KakarotSummonRuyiStaff() : KakarotCard(3, CardType.Power, CardRarit
 
         await CardPileCmd.AddGeneratedCardToCombat(staff, PileType.Hand, Owner);
 
-        await KakarotPowerCmd.Apply<KakarotRuyiStaffSummonedPower>(choiceContext, Owner.Creature, 1m, Owner.Creature, this);
+        await PowerCmd.Apply<KakarotRuyiStaffSummonedPower>(choiceContext, Owner.Creature, 1m, Owner.Creature, this);
     }
 }

@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using KakarotCharacter = KakarotMod.KakarotCode.Characters.Kakarot;
 using KakarotMod.KakarotCode.Powers;
 using KakarotMod.KakarotCode.Wild;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -9,6 +8,8 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
+using KakarotMod.KakarotCode.Extensions;
+using MegaCrit.Sts2.Core.Commands;
 
 namespace KakarotMod.KakarotCode.Cards.Uncommon;
 
@@ -30,20 +31,20 @@ public class KakarotSaiyanPowerBank() : KakarotCard(1, CardType.Skill, CardRarit
     {
         var teammate = cardPlay.Target!.Player!;
 
-        await KakarotPowerCmd.Apply<StrengthPower>(
+        await PowerCmd.Apply<StrengthPower>(
             choiceContext,
             teammate.Creature,
             DynamicVars["Strength"].BaseValue,
             Owner.Creature,
             this);
-        await KakarotPowerCmd.Apply<DexterityPower>(
+        await PowerCmd.Apply<DexterityPower>(
             choiceContext,
             teammate.Creature,
             DynamicVars["Dexterity"].BaseValue,
             Owner.Creature,
             this);
 
-        if (teammate.Character is KakarotCharacter)
+        if (teammate.IsKakarot())
         {
             await KakarotWildRitualHandler.AddRitualProgress(
                 choiceContext,

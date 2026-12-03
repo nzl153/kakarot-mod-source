@@ -27,7 +27,7 @@ public class KakarotLevitation() : KakarotCard(1, CardType.Skill, CardRarity.Unc
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await KakarotPowerCmd.Apply<KakarotTemporaryAgilityPower>(choiceContext, Owner.Creature, DynamicVars["Dexterity"].BaseValue, Owner.Creature, this);
+        await PowerCmd.Apply<KakarotTemporaryAgilityPower>(choiceContext, Owner.Creature, DynamicVars["Dexterity"].BaseValue, Owner.Creature, this);
 
         var discardPile = Owner.PlayerCombatState.DiscardPile;
         if (discardPile.Cards.Count == 0)

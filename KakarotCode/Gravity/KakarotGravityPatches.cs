@@ -11,7 +11,7 @@ using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
 using MegaCrit.Sts2.Core.Nodes.Relics;
 using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.Core.Saves;
-using KakarotCharacter = KakarotMod.KakarotCode.Characters.Kakarot;
+using KakarotMod.KakarotCode.Extensions;
 
 namespace KakarotMod.KakarotCode.Gravity;
 
@@ -20,7 +20,7 @@ public static class KakarotGravityNewRunPatch
 {
     public static void Postfix(RunState state)
     {
-        if (state.Players.Count != 1 || state.Players[0].Character is not KakarotCharacter
+        if (state.Players.Count != 1 || !state.Players[0].IsKakarot()
             || KakarotModConfig.GravityTraining == KakarotGravityLevel.Off)
         {
             return;

@@ -9,7 +9,7 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Events;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Runs;
-using KakarotCharacter = KakarotMod.KakarotCode.Characters.Kakarot;
+using KakarotMod.KakarotCode.Extensions;
 
 namespace KakarotMod.KakarotCode.Patches;
 
@@ -64,7 +64,7 @@ public static class FriezaChallengeEntryPatch
         var configFriezaForAll = KakarotModConfig.FriezaForAllCharacters;
         var isSingleplayer = RunManager.Instance.IsSingleplayerOrFakeMultiplayer;
         var openToAll = configFriezaForAll && isSingleplayer;
-        var hasKakarot = runState.Players.Any(static player => player.Character is KakarotCharacter);
+        var hasKakarot = runState.Players.Any(static player => player.IsKakarot());
 
         GD.Print(
             "[Kakarot] FriezaGate: architect room reached | " +

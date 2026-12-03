@@ -58,7 +58,7 @@ public class KakarotCancelSuperSaiyanForm() : KakarotCard(0, CardType.Skill, Car
         var newTier = tier - 1;
         var form = (SuperSaiyanFormPower)ModelDb.Power<SuperSaiyanFormPower>().ToMutable();
         form.ConfigureTier(newTier, firstAttackRageGranted);
-        await KakarotPowerCmd.Apply(choiceContext, form, creature, newTier, creature, this);
+        await PowerCmd.Apply(choiceContext, form, creature, newTier, creature, this);
 
         KakarotFormVisuals.Refresh(creature);
     }

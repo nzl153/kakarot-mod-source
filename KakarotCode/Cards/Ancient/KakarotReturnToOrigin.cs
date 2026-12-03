@@ -27,7 +27,7 @@ public class KakarotReturnToOrigin() : KakarotCard(0, CardType.Skill, CardRarity
         {
             try
             {
-                return base.IsPlayable && Owner?.Creature?.GetPower<KakarotSuperSaiyan4Power>() == null;
+                return base.IsPlayable && Owner?.Creature.GetPower<KakarotSuperSaiyan4Power>() == null;
             }
             catch (CanonicalModelException)
             {
@@ -55,10 +55,10 @@ public class KakarotReturnToOrigin() : KakarotCard(0, CardType.Skill, CardRarity
         await KakarotUltraInstinctTriggerHelper.RemoveAllTransformPowers(creature);
 
         var ss4 = (KakarotSuperSaiyan4Power)ModelDb.Power<KakarotSuperSaiyan4Power>().ToMutable();
-        await KakarotPowerCmd.Apply(choiceContext, ss4, creature, 1, creature, this);
+        await PowerCmd.Apply(choiceContext, ss4, creature, 1, creature, this);
 
         var cap = (KakarotSuperSaiyan4EnergyCapPower)ModelDb.Power<KakarotSuperSaiyan4EnergyCapPower>().ToMutable();
-        await KakarotPowerCmd.Apply(choiceContext, cap, creature, 1, creature, this);
+        await PowerCmd.Apply(choiceContext, cap, creature, 1, creature, this);
 
         var tenfold = CombatState.CreateCard<KakarotTenfoldKamehameha>(Owner);
         await CardPileCmd.AddGeneratedCardToCombat(tenfold, PileType.Hand, Owner);

@@ -11,6 +11,7 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Nodes.Vfx.Utilities;
+using KakarotMod.KakarotCode.Extensions;
 
 namespace KakarotMod.KakarotCode.Characters;
 
@@ -49,7 +50,7 @@ public static partial class KakarotCombatPresentation
     {
         try
         {
-            if (player?.Creature == null || !IsKakarot(player.Creature))
+            if (!player.IsKakarot())
             {
                 return;
             }

@@ -26,7 +26,7 @@ public class KakarotSuperSaiyanTransform() : KakarotCard(0, CardType.Skill, Card
     {
         get
         {
-            var tier = Owner?.Creature?.GetPowerAmount<SuperSaiyanFormPower>() ?? 0;
+            var tier = Owner?.Creature.GetPowerAmount<SuperSaiyanFormPower>() ?? 0;
             return base.IsPlayable && tier < 3;
         }
     }
@@ -43,7 +43,7 @@ public class KakarotSuperSaiyanTransform() : KakarotCard(0, CardType.Skill, Card
         await PowerCmd.Remove<SuperSaiyanFormPower>(creature);
         var form = (SuperSaiyanFormPower)ModelDb.Power<SuperSaiyanFormPower>().ToMutable();
         form.ConfigureTier(nextTier, firstAttackRageGranted);
-        await KakarotPowerCmd.Apply(choiceContext, form, creature, nextTier, creature, this);
+        await PowerCmd.Apply(choiceContext, form, creature, nextTier, creature, this);
 
         KakarotFormVisuals.Refresh(creature);
 

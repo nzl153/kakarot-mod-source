@@ -65,23 +65,6 @@ public abstract class KakarotDaimaStagePower : KakarotPower
 
         return Task.CompletedTask;
     }
-
-    // Same fallback as SuperSaiyanFormPower: some runtime builds block IsPoweredAttack.
-    internal static bool IsPoweredAttackSafe(ValueProp props)
-    {
-        try
-        {
-            return props.IsPoweredAttack();
-        }
-        catch (System.MethodAccessException)
-        {
-            return props == ValueProp.Move;
-        }
-        catch (System.MissingMethodException)
-        {
-            return props == ValueProp.Move;
-        }
-    }
 }
 
 public sealed class KakarotDaimaKidPower : KakarotDaimaStagePower

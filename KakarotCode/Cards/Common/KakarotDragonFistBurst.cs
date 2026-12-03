@@ -24,7 +24,7 @@ public class KakarotDragonFistBurst() : KakarotCard(1, CardType.Attack, CardRari
     ];
 
     protected override bool IsPlayable =>
-        base.IsPlayable && (Owner?.Creature?.GetPowerAmount<SuperSaiyanFormPower>() ?? 0) == 3;
+        base.IsPlayable && (Owner?.Creature.GetPowerAmount<SuperSaiyanFormPower>() ?? 0) == 3;
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

@@ -27,12 +27,12 @@ public class KakarotPowerOfWildness() : KakarotCard(2, CardType.Power, CardRarit
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await KakarotPowerCmd.Apply<KakarotPowerOfWildnessPower>(choiceContext, Owner.Creature, 1m, Owner.Creature, this);
+        await PowerCmd.Apply<KakarotPowerOfWildnessPower>(choiceContext, Owner.Creature, 1m, Owner.Creature, this);
 
         var bonusBlock = DynamicVars["BlockGain"].BaseValue - KakarotPowerOfWildnessPower.BaseBlockPerStack;
         if (bonusBlock > 0m && Owner.Creature.HasPower<KakarotPowerOfWildnessPower>())
         {
-            await KakarotPowerCmd.Apply<KakarotPowerOfWildnessBonusBlockPower>(
+            await PowerCmd.Apply<KakarotPowerOfWildnessBonusBlockPower>(
                 choiceContext,
                 Owner.Creature,
                 bonusBlock,

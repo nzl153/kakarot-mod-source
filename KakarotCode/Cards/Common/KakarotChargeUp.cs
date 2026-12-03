@@ -12,7 +12,7 @@ public class KakarotChargeUp() : KakarotCard(1, CardType.Skill, CardRarity.Uncom
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("Stars", 3m)];
 
-    protected override bool IsPlayable => base.IsPlayable && Owner?.Creature?.GetPower<KakarotSuperSaiyanGodPower>() == null;
+    protected override bool IsPlayable => base.IsPlayable && Owner?.Creature.GetPower<KakarotSuperSaiyanGodPower>() == null;
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

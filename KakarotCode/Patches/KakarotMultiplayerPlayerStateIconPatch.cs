@@ -3,6 +3,7 @@ using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Nodes.Multiplayer;
+using KakarotMod.KakarotCode.Extensions;
 
 namespace KakarotMod.KakarotCode.Patches;
 
@@ -38,7 +39,7 @@ public static class KakarotMultiplayerPlayerStateIconPatch
             return;
         }
 
-        if (!IsKakarot(playerState.Player))
+        if (!playerState.Player.IsKakarot())
         {
             RestoreOriginalPresentation(playerState);
             return;
@@ -86,25 +87,6 @@ public static class KakarotMultiplayerPlayerStateIconPatch
         RestoreTexture(energyRect, LoadTexture(player?.Character?.CardPool?.EnergyIconPath));
         RestoreTexture(starRect, LoadTexture(DefaultStarIconPath));
         playerState.RemoveMeta(PresentationAppliedMeta);
-    }
-
-    private static bool IsKakarot(Player player)
-    {
-        var character = player?.Character;
-        string entry = character?.Id.Entry;
-        if (!string.IsNullOrWhiteSpace(entry) && entry.Contains("kakarot", StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        string characterType = character?.GetType().FullName;
-        if (!string.IsNullOrWhiteSpace(characterType) && characterType.Contains("Kakarot", StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        string cardPoolType = character?.CardPool?.GetType().FullName;
-        return !string.IsNullOrWhiteSpace(cardPoolType) && cardPoolType.Contains("Kakarot", StringComparison.OrdinalIgnoreCase);
     }
 
     private static TextureRect FindCounterImage(Node root, string containerPath)
@@ -173,9 +155,9 @@ public static class KakarotMultiplayerPlayerStateResourceIconPatch
         {
             KakarotMultiplayerPlayerStateIconPatch.ApplyPresentation(__instance);
         }
-        catch
+        catch (Exception ex)
         {
-            // Cosmetic only: never interrupt multiplayer combat UI updates.
+            GD.PrintErr($"[Kakarot][Vfx] KakarotMultiplayerPlayerStateResourceIconPatch.Postfix failed: {ex.Message}");
         }
     }
 }

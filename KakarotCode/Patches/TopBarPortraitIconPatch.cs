@@ -4,6 +4,7 @@ using System.Reflection;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Entities.Players;
+using KakarotMod.KakarotCode.Extensions;
 
 namespace KakarotMod.KakarotCode.Patches;
 
@@ -35,8 +36,7 @@ public static class TopBarPortraitIconPatch
 
     static void Postfix(Node __instance, Player player, HashSet<ulong> __state)
     {
-        string entry = player?.Character?.Id.Entry;
-        if (string.IsNullOrWhiteSpace(entry) || !entry.Contains("kakarot", StringComparison.OrdinalIgnoreCase))
+        if (!player.IsKakarot())
         {
             return;
         }

@@ -3,6 +3,7 @@ using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Cards;
+using KakarotMod.KakarotCode.Characters;
 
 namespace KakarotMod.KakarotCode.Patches;
 
@@ -39,20 +40,15 @@ public static class KakarotCardStarIconPatch
             KakarotCounterVisualHelper.ReplaceTexture(__instance, "%StarIcon/RotationLayers/Layer1", Star2);
             KakarotCounterVisualHelper.ReplaceTexture(__instance, "%StarIcon/RotationLayers/Layer2", Star3);
         }
-        catch
+        catch (Exception ex)
         {
-            // Cosmetic only: never break card rendering.
+            GD.PrintErr($"[Kakarot][Vfx] KakarotCardStarIconPatch.Postfix failed: {ex.Message}");
         }
     }
 
     private static bool IsKakarot(CardModel model)
     {
-        if (model == null)
-        {
-            return false;
-        }
-
-        var id = model.Pool?.Id?.Entry;
-        return !string.IsNullOrWhiteSpace(id) && id.Contains("kakarot", StringComparison.OrdinalIgnoreCase);
+        // 联机无色卡池里的卡也用龙珠星标
+        return model?.Pool is KakarotCardPool or KakarotCoopColorlessCardPool;
     }
 }

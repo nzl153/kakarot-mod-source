@@ -166,8 +166,9 @@ public static partial class KakarotCombatPresentation
                 TryRestoreFromKamehamehaPose(staticModel);
             }
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotCombatPresentation.TrySwapToKamehamehaPose failed: {ex.Message}");
         }
     }
 
@@ -198,8 +199,9 @@ public static partial class KakarotCombatPresentation
                     staticModel.Texture = original;
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                GD.PrintErr($"[Kakarot][Vfx] KakarotCombatPresentation.TryRestoreFromKamehamehaPose failed: {ex.Message}");
             }
             KamehamehaPoseOriginalTextures.Remove(id);
         }
@@ -217,8 +219,9 @@ public static partial class KakarotCombatPresentation
                 staticModel.Scale = originalScale;
                 StartIdleBreathing(staticModel, hasOriginalPos ? originalPos : staticModel.Position, originalScale);
             }
-            catch
+            catch (Exception ex)
             {
+                GD.PrintErr($"[Kakarot][Vfx] KakarotCombatPresentation.TryRestoreFromKamehamehaPose failed: {ex.Message}");
             }
             KamehamehaPoseOriginalPositions.Remove(id);
             KamehamehaPoseOriginalScales.Remove(id);
@@ -382,7 +385,7 @@ public static partial class KakarotCombatPresentation
     {
         farthestX = 0f;
 
-        var combatState = player?.Creature?.CombatState;
+        var combatState = player?.Creature.CombatState;
         var room = NCombatRoom.Instance;
         if (combatState == null || room == null)
         {
@@ -481,7 +484,7 @@ public static partial class KakarotCombatPresentation
     // AOE beams aim at the median living enemy.
     private static Creature ResolvePrimaryBeamTarget(Player player, CardPlay cardPlay)
     {
-        var combatState = player?.Creature?.CombatState;
+        var combatState = player?.Creature.CombatState;
         if (combatState == null)
         {
             return null;
@@ -681,7 +684,7 @@ public static partial class KakarotCombatPresentation
 
     private static List<Creature> ResolveKamehamehaImpactTargets(Player player, CardPlay cardPlay)
     {
-        ICombatState cs = player?.Creature?.CombatState;
+        ICombatState cs = player?.Creature.CombatState;
         if (cs == null)
         {
             return [];

@@ -25,7 +25,7 @@ public sealed class KakarotQiqiMealPower : KakarotPower
         await PowerCmd.Remove(this);
         if (next > 0)
         {
-            await KakarotPowerCmd.Apply<KakarotQiqiMealPower>(choiceContext, Owner, next, Owner, null);
+            await PowerCmd.Apply<KakarotQiqiMealPower>(choiceContext, Owner, next, Owner, null);
         }
     }
 }

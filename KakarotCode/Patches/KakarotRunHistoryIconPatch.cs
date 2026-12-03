@@ -2,6 +2,7 @@ using System;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Nodes.Screens.RunHistoryScreen;
+using MegaCrit.Sts2.Core.Models;
 
 namespace KakarotMod.KakarotCode.Patches;
 
@@ -15,9 +16,8 @@ public static class KakarotRunHistoryIconPatch
     {
         try
         {
-            var player = __instance?.Player;
-            var entry = player?.Character.Entry;
-            if (string.IsNullOrWhiteSpace(entry) || !entry.Contains("kakarot", StringComparison.OrdinalIgnoreCase))
+            // 历史记录里只存了角色 ID，没有角色实例
+            if (__instance?.Player?.Character != ModelDb.Character<Characters.Kakarot>().Id)
             {
                 return;
             }
@@ -46,9 +46,9 @@ public static class KakarotRunHistoryIconPatch
             __instance.AddChild(icon);
             __instance.MoveChild(icon, 0);
         }
-        catch
+        catch (Exception ex)
         {
-            // UI-only fallback.
+            GD.PrintErr($"[Kakarot][Vfx] KakarotRunHistoryIconPatch.Postfix failed: {ex.Message}");
         }
     }
 }

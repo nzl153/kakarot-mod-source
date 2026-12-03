@@ -15,6 +15,7 @@ using MegaCrit.Sts2.Core.Nodes.Screens.CardSelection;
 using MegaCrit.Sts2.Core.Nodes.Screens.GameOverScreen;
 using MegaCrit.Sts2.Core.Nodes.Screens.Map;
 using MegaCrit.Sts2.Core.Nodes.Screens.Shops;
+using KakarotMod.KakarotCode.Extensions;
 
 namespace KakarotMod.KakarotCode.Patches;
 
@@ -41,7 +42,7 @@ public static class KakarotMerchantStaticVisualPatch
             var count = Math.Min(players.Count, visuals.Count);
             for (var i = 0; i < count; i++)
             {
-                if (players[i] is not Player p || !IsKakarot(p))
+                if (players[i] is not Player p || !p.IsKakarot())
                 {
                     continue;
                 }
@@ -49,8 +50,9 @@ public static class KakarotMerchantStaticVisualPatch
                 ReplaceMerchantVisual(visuals[i]);
             }
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotMerchantStaticVisualPatch.Postfix failed: {ex.Message}");
         }
     }
 
@@ -93,12 +95,6 @@ public static class KakarotMerchantStaticVisualPatch
             verticalOffset: 0.8f,
             halfCycleSeconds: 1.8f);
     }
-
-    private static bool IsKakarot(Player p)
-    {
-        var id = p?.Character?.Id.Entry;
-        return !string.IsNullOrWhiteSpace(id) && id.Contains("kakarot", StringComparison.OrdinalIgnoreCase);
-    }
 }
 
 [HarmonyPatch(typeof(NFakeMerchant), "_Ready")]
@@ -122,7 +118,7 @@ public static class KakarotFakeMerchantStaticVisualPatch
                 return;
             }
 
-            if (players[0] is not Player p || !IsKakarot(p))
+            if (players[0] is not Player p || !p.IsKakarot())
             {
                 return;
             }
@@ -136,8 +132,9 @@ public static class KakarotFakeMerchantStaticVisualPatch
                 }
             }
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotFakeMerchantStaticVisualPatch.Postfix failed: {ex.Message}");
         }
     }
 
@@ -194,12 +191,6 @@ public static class KakarotFakeMerchantStaticVisualPatch
             }
         }
     }
-
-    private static bool IsKakarot(Player p)
-    {
-        var id = p?.Character?.Id.Entry;
-        return !string.IsNullOrWhiteSpace(id) && id.Contains("kakarot", StringComparison.OrdinalIgnoreCase);
-    }
 }
 
 [HarmonyPatch(typeof(NRestSiteRoom), "_Ready")]
@@ -217,7 +208,7 @@ public static class KakarotRestSiteStaticVisualPatch
         {
             foreach (var character in __instance.Characters)
             {
-                if (!IsKakarot(character?.Player))
+                if (!(character?.Player).IsKakarot())
                 {
                     continue;
                 }
@@ -225,8 +216,9 @@ public static class KakarotRestSiteStaticVisualPatch
                 ReplaceRestSiteVisual(character);
             }
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotRestSiteStaticVisualPatch.Postfix failed: {ex.Message}");
         }
     }
 
@@ -268,12 +260,6 @@ public static class KakarotRestSiteStaticVisualPatch
         {
             sprite.Texture = ResourceLoader.Load<Texture2D>(path);
         }
-    }
-
-    private static bool IsKakarot(Player p)
-    {
-        var id = p?.Character?.Id.Entry;
-        return !string.IsNullOrWhiteSpace(id) && id.Contains("kakarot", StringComparison.OrdinalIgnoreCase);
     }
 }
 
@@ -319,8 +305,9 @@ public static class KakarotMapRestorePatch
 
             KakarotStaticModelVisibility.ShowRoomModelsOnly(__instance.GetTree()?.Root);
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotMapRestorePatch.Postfix failed: {ex.Message}");
         }
     }
 }
@@ -333,8 +320,9 @@ public static class KakarotRewardsScreenCleanupPatch
         {
             KakarotStaticModelVisibility.HideRoomModelsOnly(__instance.GetTree()?.Root);
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotRewardsScreenCleanupPatch.Postfix failed: {ex.Message}");
         }
     }
 
@@ -344,8 +332,9 @@ public static class KakarotRewardsScreenCleanupPatch
         {
             KakarotStaticModelVisibility.ShowRoomModelsOnly(__instance.GetTree()?.Root);
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotRewardsScreenCleanupPatch.AfterClosed failed: {ex.Message}");
         }
     }
 }
@@ -359,8 +348,9 @@ public static class KakarotCardRewardSelectionCleanupPatch
             KakarotStaticModelVisibility.HideRoomModelsOnly(__instance.GetTree()?.Root);
             KakarotStaticModelVisibility.NormalizeRaisedKakarotCreatureLayers(__instance.GetTree()?.Root);
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotCardRewardSelectionCleanupPatch.Postfix failed: {ex.Message}");
         }
     }
 
@@ -372,8 +362,9 @@ public static class KakarotCardRewardSelectionCleanupPatch
             KakarotStaticModelVisibility.RestoreKakarotCreatureLayers(root);
             KakarotStaticModelVisibility.ShowRoomModelsOnly(root);
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotCardRewardSelectionCleanupPatch.AfterClosed failed: {ex.Message}");
         }
     }
 }
@@ -418,8 +409,9 @@ public static class KakarotAbandonRunConfirmOpenPatch
         {
             KakarotStaticModelVisibility.HideAll(__instance.GetTree()?.Root);
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotAbandonRunConfirmOpenPatch.Postfix failed: {ex.Message}");
         }
     }
 }
@@ -433,8 +425,9 @@ public static class KakarotAbandonRunConfirmCancelPatch
         {
             KakarotStaticModelVisibility.ShowAllActiveModels(__instance.GetTree()?.Root);
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotAbandonRunConfirmCancelPatch.Prefix failed: {ex.Message}");
         }
     }
 }
@@ -456,8 +449,9 @@ public static class KakarotRestSiteChoiceCleanupPatch
                 }
             }
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotRestSiteChoiceCleanupPatch.Prefix failed: {ex.Message}");
         }
     }
 }
@@ -479,8 +473,9 @@ public static class KakarotRestSiteChoiceRestorePatch
                 }
             }
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotRestSiteChoiceRestorePatch.Prefix failed: {ex.Message}");
         }
     }
 }
@@ -501,8 +496,9 @@ public static class KakarotGameOverCleanupPatch
 
             KakarotStaticModelVisibility.PrepareGameOverVisuals(root, __instance);
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotGameOverCleanupPatch.Postfix failed: {ex.Message}");
         }
     }
 }

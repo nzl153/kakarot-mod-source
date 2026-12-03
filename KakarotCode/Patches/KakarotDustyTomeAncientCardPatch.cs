@@ -5,6 +5,7 @@ using KakarotCharacter = KakarotMod.KakarotCode.Characters.Kakarot;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
+using KakarotMod.KakarotCode.Extensions;
 
 namespace KakarotMod.KakarotCode.Patches;
 
@@ -15,7 +16,7 @@ public static class KakarotDustyTomeAncientCardPatch
     [HarmonyPrefix]
     public static bool Prefix(DustyTome __instance, Player player)
     {
-        if (player.Character is not KakarotCharacter)
+        if (!player.IsKakarot())
         {
             return true;
         }
@@ -28,7 +29,7 @@ public static class KakarotDustyTomeAncientCardPatch
     [HarmonyPostfix]
     public static void Postfix(DustyTome __instance, Player player)
     {
-        if (player.Character is not KakarotCharacter)
+        if (!player.IsKakarot())
         {
             return;
         }

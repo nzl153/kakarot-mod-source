@@ -14,6 +14,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using KakarotMod.KakarotCode.Daima;
+using KakarotMod.KakarotCode.Extensions;
 
 namespace KakarotMod.KakarotCode.Powers;
 
@@ -61,7 +62,7 @@ public static class KakarotUltraInstinctTriggerHelper
             return true;
         }
 
-        var round = player.Creature?.CombatState?.RoundNumber ?? 0;
+        var round = player.Creature.CombatState?.RoundNumber ?? 0;
         // Run seed and floor vary per run/combat; without them the same opening play rolls the same result every fight.
         var runState = player.RunState;
         ulong runSeed = runState?.Rng.Seed ?? 0;

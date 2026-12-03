@@ -23,7 +23,7 @@ public class KakarotInsightDivineRealm() : KakarotCard(3, CardType.Power, CardRa
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await KakarotPowerCmd.Apply<KakarotInsightDivineRealmPower>(choiceContext, Owner.Creature, DurationTurns, Owner.Creature, this);
+        await PowerCmd.Apply<KakarotInsightDivineRealmPower>(choiceContext, Owner.Creature, DurationTurns, Owner.Creature, this);
     }
 
     protected override void OnUpgrade()

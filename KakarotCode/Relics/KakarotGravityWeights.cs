@@ -19,7 +19,6 @@ using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.Core.Saves;
 using MegaCrit.Sts2.Core.Saves.Runs;
 using MegaCrit.Sts2.Core.ValueProps;
-using KakarotCharacter = KakarotMod.KakarotCode.Characters.Kakarot;
 
 namespace KakarotMod.KakarotCode.Relics;
 
@@ -86,7 +85,7 @@ public sealed class KakarotGravityWeights : KakarotRelic
 
     public bool IsActive => Level is >= 1 and <= 3
         && Owner.RunState.Players.Count == 1
-        && Owner.Character is KakarotCharacter
+        && Owner.IsKakarot()
         && !RunManager.Instance.NetService.Type.IsMultiplayer();
 
     private bool IsTrainingCombat => IsActive && Owner.Creature.CombatState != null;

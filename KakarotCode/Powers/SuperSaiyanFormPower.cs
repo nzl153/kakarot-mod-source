@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using KakarotMod.KakarotCode.Cards.Token;
 using KakarotMod.KakarotCode.Characters;
-using KakarotCharacter = KakarotMod.KakarotCode.Characters.Kakarot;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -15,6 +14,7 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
 using ValueProp = MegaCrit.Sts2.Core.ValueProps.ValueProp;
+using KakarotMod.KakarotCode.Extensions;
 
 namespace KakarotMod.KakarotCode.Powers;
 
@@ -166,7 +166,7 @@ public sealed class SuperSaiyanFormPower : KakarotPower
         {
             _ss3LeakStreak++;
             var leakCount = System.Math.Min(_ss3LeakStreak, 2);
-            var cs = player.Creature?.CombatState;
+            var cs = player.Creature.CombatState;
             for (var i = 0; i < leakCount; i++)
             {
                 var leak = cs != null
@@ -205,7 +205,7 @@ public sealed class SuperSaiyanFormPower : KakarotPower
         if (_tier >= 1
             && !_firstAttackBonusRageGrantedThisTurn
             && cardPlay.Card.Owner == Owner.Player
-            && Owner.Player.Character is KakarotCharacter
+            && Owner.Player.IsKakarot()
             && cardPlay.Card.Type == CardType.Attack)
         {
             Flash();
@@ -239,7 +239,7 @@ public sealed class SuperSaiyanFormPower : KakarotPower
         CardModel cardSource)
 #endif
     {
-        var isPoweredAttack = IsPoweredAttackSafe(props);
+        var isPoweredAttack = props.IsPoweredAttack();
         if (_tier != 3
             || _ss3FirstAttackDoublingConsumed
             || _ss3DoubledAttackCard == null
@@ -251,24 +251,6 @@ public sealed class SuperSaiyanFormPower : KakarotPower
         }
 
         return 2m;
-    }
-
-    // Some runtime builds block ValuePropExtensions.IsPoweredAttack; use a narrow fallback.
-    private static bool IsPoweredAttackSafe(ValueProp props)
-    {
-        try
-        {
-            return ValuePropExtensions.IsPoweredAttack(props);
-        }
-        catch (MethodAccessException)
-        {
-            // Fallback heuristic: only apply on direct move/attack value props.
-            return props == ValueProp.Move;
-        }
-        catch (MissingMethodException)
-        {
-            return props == ValueProp.Move;
-        }
     }
 
     public override async Task AfterRemoved(Creature oldOwner)

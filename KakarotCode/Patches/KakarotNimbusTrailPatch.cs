@@ -32,9 +32,9 @@ public static class KakarotNimbusTrailPatch
 
             KakarotNimbusTrail.Attach(__instance, 0.75f);
         }
-        catch
+        catch (Exception ex)
         {
-            // 表现异常不得影响出牌。
+            GD.PrintErr($"[Kakarot][Vfx] KakarotNimbusTrailPatch.Postfix failed: {ex.Message}");
         }
     }
 }

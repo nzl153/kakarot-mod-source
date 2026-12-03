@@ -19,7 +19,7 @@ public class KakarotJusticeHeart() : KakarotCard(1, CardType.Skill, CardRarity.C
         new DynamicVar("Heal", 1m)
     ];
 
-    protected override bool IsPlayable => base.IsPlayable && Owner?.Creature?.GetPower<KakarotSuperSaiyanGodPower>() == null;
+    protected override bool IsPlayable => base.IsPlayable && Owner?.Creature.GetPower<KakarotSuperSaiyanGodPower>() == null;
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [];
 

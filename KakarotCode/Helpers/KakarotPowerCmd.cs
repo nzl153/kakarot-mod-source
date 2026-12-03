@@ -29,21 +29,4 @@ internal static class KakarotPowerCmd
     {
         return PowerCmd.Apply(NoChoiceContext(), power, target, amount, applier, cardSource, silent);
     }
-
-    public static Task Apply<T>(PlayerChoiceContext choiceContext, Creature target, decimal amount, Creature applier, CardModel cardSource, bool silent = false)
-        where T : PowerModel, new()
-    {
-        return PowerCmd.Apply<T>(choiceContext, target, amount, applier, cardSource, silent);
-    }
-
-    public static Task Apply<T>(PlayerChoiceContext choiceContext, IEnumerable<Creature> targets, decimal amount, Creature applier, CardModel cardSource, bool silent = false)
-        where T : PowerModel, new()
-    {
-        return PowerCmd.Apply<T>(choiceContext, targets, amount, applier, cardSource, silent);
-    }
-
-    public static Task Apply(PlayerChoiceContext choiceContext, PowerModel power, Creature target, decimal amount, Creature applier, CardModel cardSource, bool silent = false)
-    {
-        return PowerCmd.Apply(choiceContext, power, target, amount, applier, cardSource, silent);
-    }
 }

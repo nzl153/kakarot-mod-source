@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
-using KakarotCharacter = KakarotMod.KakarotCode.Characters.Kakarot;
 using KakarotMod.KakarotCode.Config;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Runs;
+using KakarotMod.KakarotCode.Extensions;
 
 namespace KakarotMod.KakarotCode.Events;
 
@@ -27,18 +27,6 @@ internal static class KakarotEventEligibility
 
     internal static bool HasKakarot(IRunState runState)
     {
-        return runState.Players.Any(IsKakarot);
-    }
-
-    internal static bool IsKakarot(Player player)
-    {
-        if (player.Character is KakarotCharacter)
-        {
-            return true;
-        }
-
-        string entry = player.Character?.Id.Entry;
-        return !string.IsNullOrWhiteSpace(entry)
-            && entry.Contains("kakarot", StringComparison.OrdinalIgnoreCase);
+        return runState.Players.Any(player => player.IsKakarot());
     }
 }

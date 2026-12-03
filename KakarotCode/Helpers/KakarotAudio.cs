@@ -80,9 +80,9 @@ public static class KakarotAudio
                 Spawn(stream, volumeDb);
             }
         }
-        catch
+        catch (Exception ex)
         {
-            // 纯表现：绝不因它中断游戏。
+            GD.PrintErr($"[Kakarot][Vfx] KakarotAudio.PlaySfx failed: {ex.Message}");
         }
     }
 
@@ -102,9 +102,9 @@ public static class KakarotAudio
                 _voicePlayer = Spawn(stream, volumeDb);
             }
         }
-        catch
+        catch (Exception ex)
         {
-            // 纯表现。
+            GD.PrintErr($"[Kakarot][Vfx] KakarotAudio.PlayVoice failed: {ex.Message}");
         }
     }
 }

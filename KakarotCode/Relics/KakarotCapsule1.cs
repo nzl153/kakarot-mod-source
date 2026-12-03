@@ -18,7 +18,7 @@ public sealed class KakarotCapsule1 : KakarotRelic
             return;
         }
 
-        if (Owner?.Creature == null || Owner.Creature.CurrentHp >= Owner.Creature.MaxHp)
+        if (Owner == null || Owner.Creature.CurrentHp >= Owner.Creature.MaxHp)
         {
             return;
         }

@@ -7,6 +7,7 @@ using MegaCrit.Sts2.Core.Events;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Runs;
+using KakarotMod.KakarotCode.Extensions;
 
 namespace KakarotMod.KakarotCode.Events;
 
@@ -27,7 +28,7 @@ public sealed class KakarotDaimaDemonRealmGate : CustomEventModel
         [
             new EventOption(
                     this,
-                    KakarotEventEligibility.IsKakarot(Owner) ? EnterGate : null,
+                    Owner.IsKakarot() ? EnterGate : null,
                     $"{Id.Entry}.pages.INITIAL.options.ENTER_GATE",
                     HoverTipFactory.FromRelic<KakarotDaimaThirdEye>())
                 .ThatDecreasesMaxHp(MaxHpLoss),

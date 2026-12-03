@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using KakarotCharacter = KakarotMod.KakarotCode.Characters.Kakarot;
 using KakarotMod.KakarotCode.Powers;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -7,6 +6,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
+using KakarotMod.KakarotCode.Extensions;
 
 namespace KakarotMod.KakarotCode.Cards.Uncommon;
 
@@ -30,7 +30,7 @@ public class KakarotAwakeningTrigger() : KakarotCard(1, CardType.Skill, CardRari
         var teammate = cardPlay.Target!.Player!;
 
         await CreatureCmd.Heal(teammate.Creature, DynamicVars["Heal"].BaseValue);
-        if (teammate.Character is KakarotCharacter)
+        if (teammate.IsKakarot())
         {
             await KakarotSCellPower.TryGrantCellsAsync(
                 choiceContext,

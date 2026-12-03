@@ -1,5 +1,11 @@
 ﻿using System;
 using Godot;
+using MegaCrit.Sts2.Core.Nodes.Combat;
+using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Context;
+using System.Collections.Generic;
+using KakarotMod.KakarotCode.Characters.Fx;
+using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Nodes.Vfx.Utilities;
@@ -13,98 +19,67 @@ namespace KakarotMod.KakarotCode.Characters;
 // 这三件事通用的拳/掌/斩都表达不了。
 public static partial class KakarotCombatPresentation
 {
-    private const string SelfDestructCardId = "KAKAROTMOD-KAKAROT_SELF_DESTRUCT";
+    private const string WhoElseButMeCardId = "KAKAROTMOD-KAKAROT_WHO_ELSE_BUT_ME";
+    private const string SelfDestructChargeSfxPath = "res://Kakarot/Audio/sfx/frieza/supernova_charge.wav";
+    private const string SelfDestructBlastSfxPath = "res://Kakarot/Audio/sfx/frieza/supernova_detonate.wav";
+    private const string WaveSfxPath = "res://Kakarot/Audio/sfx/frieza/emperor_shockwave.wav";
+    private const string HeavenPiercingSfxPath = "res://Kakarot/Audio/sfx/frieza/heavy_impact.wav";
 
     // 赛亚人的气是白金色，和弗利萨的紫、破坏的紫分得开。
     private static readonly Color SelfDestructCore = new(1f, 0.94f, 0.68f);
     private static readonly Color SelfDestructEdge = new(1f, 0.52f, 0.10f);
+    private static readonly Color WaveSecondCore = new(1f, 0.8f, 0.6f);
+    private static readonly Color WaveSecondEdge = new(1f, 0.25f, 0.12f);
+
+    // 这两张由卡牌的 BeforeDamage 调起演出，通用出牌流程里不前冲、不切姿势。
+    private static bool IsCardDrivenAttack(string cardEntryId) =>
+        string.Equals(cardEntryId, DestructionCardId, StringComparison.OrdinalIgnoreCase)
+        || string.Equals(cardEntryId, WhoElseButMeCardId, StringComparison.OrdinalIgnoreCase);
+
+    // 从自己到最远的敌人有多远，气浪和爆炸要推到那里。
+    private static float ReachToFarthestEnemy(Creature self, Vector2 from)
+    {
+        var reach = 600f;
+        foreach (var enemy in self.CombatState?.HittableEnemies ?? [])
+        {
+            if (TryGetCreatureChestWorld(enemy, out var chest))
+            {
+                reach = Mathf.Max(reach, Mathf.Abs(chest.X - from.X) + GetCreatureHalfWidth(enemy) + 60f);
+            }
+        }
+
+        return reach;
+    }
 
     // ── 自爆 ──────────────────────────────────────────────────
     // 炸点在自己身上，不在敌人身上。这是全场唯一一张「以自己为圆心」的攻击牌。
-    private static void TryPlaySelfDestructVfx(Player player, Node visualsRoot, Sprite2D staticModel)
+    public static void PlaySelfDestruct(Player player)
     {
         try
         {
-            if (visualsRoot is not Node2D anchor || staticModel == null)
+            var visualsRoot = NCombatRoom.Instance?.GetCreatureNode(player?.Creature)?.Visuals;
+            var staticModel = visualsRoot?.GetNodeOrNull<Sprite2D>("StaticModel");
+            if (visualsRoot is not Node2D layer || staticModel?.Texture == null)
             {
                 return;
             }
 
-            Vector2 center = staticModel.ToGlobal(staticModel.GetRect().GetCenter());
-
-            var holder = new Node2D { Name = "KakarotSelfDestructFx", ZIndex = 30 };
-            anchor.AddChild(holder);
-            holder.GlobalPosition = center;
-            // 挂在角色 visuals 下必须归一，否则世界尺寸被父级缩放吃掉。
-            holder.GlobalScale = Vector2.One;
-
-            var ball = new Sprite2D
-            {
-                // 内芯降饱和：加法混合下大面积用纯亮色会直接烧成白，读不出是火。
-                Texture = CreateRadialGlowTexture(128, new Color(1f, 0.80f, 0.42f), SelfDestructEdge),
-                Centered = true,
-                Material = CreateAdditiveMaterial(),
-                Modulate = new Color(1f, 1f, 1f, 0f),
-                Scale = new Vector2(0.2f, 0.2f),
-                ZIndex = 1,
-            };
-            holder.AddChild(ball);
-
-            var flash = new Sprite2D
-            {
-                Texture = CreateRadialGlowTexture(128, new Color(1f, 0.98f, 0.90f), SelfDestructCore),
-                Centered = true,
-                Material = CreateAdditiveMaterial(),
-                Modulate = new Color(1f, 1f, 1f, 0f),
-                Scale = new Vector2(0.3f, 0.3f),
-                ZIndex = 2,
-            };
-            holder.AddChild(flash);
-
-            // 起爆前把气往身上收，读作「在攒」而不是「突然炸了」。
-            holder.AddChild(CreateStream(
-                GetParticleDotTexture(), SelfDestructCore, SelfDestructEdge,
-                amount: 90, lifetime: 0.34f, duration: 0.22f,
-                radialVelocity: -520f, emissionRadius: 230f,
-                scaleMin: 0.5f, scaleMax: 1.4f,
-                gravity: Vector2.Zero));
-
-            var tween = holder.CreateTween();
-            tween.TweenProperty(ball, "modulate:a", 0.9f, 0.12);
-            tween.Parallel().TweenProperty(ball, "scale", new Vector2(1.1f, 1.1f), 0.20)
-                .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
-            // 起爆前一缩：没有这 0.06 秒，炸开会读成「体积一路变大」而不是「爆」。
-            tween.TweenProperty(ball, "scale", new Vector2(0.72f, 0.72f), 0.06)
-                .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
-
-            tween.TweenCallback(Callable.From(() =>
-            {
-                PlayImpactFeedback(ShakeStrength.Strong, ShakeDuration.Normal, hitStop: true);
-                // 8.6 倍的环直接跑出画面了，收到 5.6。
-                SpawnBlastRing(holder, SelfDestructCore, SelfDestructEdge, 5.6f, 0.44f, 0.42f);
-                SpawnBlastShards(holder, 26, SelfDestructCore, SelfDestructEdge, 1.4f, 320f, 820f, 0.42f);
-                holder.AddChild(CreateBurst(
-                    GetParticleDotTexture(), SelfDestructCore, SelfDestructEdge,
-                    amount: 130, lifetime: 0.9f,
-                    speedMin: 240f, speedMax: 880f,
-                    scaleMin: 0.7f, scaleMax: 2.2f,
-                    baseAngle: 0f, halfSpread: Mathf.Pi,
-                    gravity: new Vector2(0f, 220f), damping: 0f));
-            }));
-
-            tween.TweenProperty(flash, "modulate:a", 1f, 0.05);
-            tween.Parallel().TweenProperty(flash, "scale", new Vector2(4.4f, 4.4f), 0.26)
-                .SetTrans(Tween.TransitionType.Expo).SetEase(Tween.EaseType.Out);
-            tween.Parallel().TweenProperty(ball, "scale", new Vector2(3.2f, 3.2f), 0.32)
-                .SetTrans(Tween.TransitionType.Expo).SetEase(Tween.EaseType.Out);
-            // 边胀边变稀薄，否则大面积加法混合糊成一团白雾。
-            tween.Parallel().TweenProperty(ball, "modulate:a", 0.45f, 0.26);
-
-            tween.Chain().TweenProperty(flash, "modulate:a", 0f, 0.30)
-                .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.In);
-            tween.Parallel().TweenProperty(ball, "modulate:a", 0f, 0.34)
-                .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.In);
-            tween.Chain().TweenCallback(Callable.From(() => FreeIfValid(holder)));
+            InterruptTransform(staticModel);
+            // 炸完紧接着扣自己 10 点血，那一下不播通用受击，改成炸开时切受击姿势撑一会儿。
+            MuteHitReaction(staticModel, KakarotSignatureFx.SelfDestructBlastSeconds + 1.2f);
+            TrySwapToPose(player.Creature, staticModel, KakarotFormVisuals.ResolveChargePosePath(player.Creature), KakarotSignatureFx.SelfDestructBlastSeconds);
+            PlaySfx(visualsRoot, "SelfDestructSfx", SelfDestructChargeSfxPath, -6f, false);
+            var center = staticModel.ToGlobal(staticModel.GetRect().GetCenter());
+            KakarotSignatureFx.SelfDestruct(layer, staticModel, center, ResolveFeetWorld(staticModel),
+                ReachToFarthestEnemy(player.Creature, center), SelfDestructCore, SelfDestructEdge, () =>
+                {
+                    PlaySfx(visualsRoot, "SelfDestructSfx", SelfDestructBlastSfxPath, -3f, false);
+                    PlayImpactFeedback(ShakeStrength.Strong, ShakeDuration.Normal, hitStop: true);
+                    if (GodotObject.IsInstanceValid(staticModel))
+                    {
+                        TrySwapToPose(player.Creature, staticModel, KakarotFormVisuals.ResolveHurtPosePath(player.Creature), 0.8f);
+                    }
+                });
         }
         catch (Exception ex)
         {
@@ -112,64 +87,137 @@ public static partial class KakarotCombatPresentation
         }
     }
 
+    // ── 舍我其谁 ──────────────────────────────────────────────
+    // 站着燃血，对空一拳打出横扫全场的气浪；半血追加的那一下更红更猛。
+    // 扣血之前调：扣血就是「燃血」，播红转金的爆气，不播挨打后仰。
+    public static void PlayWhoElseButMeBurn(Player player)
+    {
+        try
+        {
+            var visualsRoot = NCombatRoom.Instance?.GetCreatureNode(player?.Creature)?.Visuals;
+            var staticModel = visualsRoot?.GetNodeOrNull<Sprite2D>("StaticModel");
+            if (visualsRoot is not Node2D layer || staticModel?.Texture == null)
+            {
+                return;
+            }
+
+            MuteHitReaction(staticModel, 0.5f);
+            var height = staticModel.Texture.GetHeight() * staticModel.GlobalScale.Y;
+            KakarotSignatureFx.BurnBlood(layer, staticModel.ToGlobal(staticModel.GetRect().GetCenter()), height, SelfDestructCore);
+        }
+        catch (Exception ex)
+        {
+            GD.PrintErr($"[Kakarot][Vfx] Who else but me burn failed: {ex}");
+        }
+    }
+
+    public static void PlayWhoElseButMeWave(Player player, bool second)
+    {
+        try
+        {
+            var visualsRoot = NCombatRoom.Instance?.GetCreatureNode(player?.Creature)?.Visuals;
+            var staticModel = visualsRoot?.GetNodeOrNull<Sprite2D>("StaticModel");
+            if (visualsRoot is not Node2D layer || staticModel?.Texture == null)
+            {
+                return;
+            }
+
+            var facing = staticModel.FlipH ? -1f : 1f;
+            var height = staticModel.Texture.GetHeight() * staticModel.GlobalScale.Y;
+            TrySwapToPose(player.Creature, staticModel, KakarotFormVisuals.ResolveAttackPosePath(player.Creature), 0.45f);
+            PlaySfx(visualsRoot, "WhoElseButMeSfx", WaveSfxPath, second ? -3f : -5f, true);
+            var fist = staticModel.GlobalPosition + new Vector2(facing * height * 0.42f, -height * 0.11f);
+            KakarotSignatureFx.Wave(layer, fist, facing, ResolveFeetWorld(staticModel).Y,
+                ReachToFarthestEnemy(player.Creature, fist), height,
+                second ? WaveSecondCore : SelfDestructCore, second ? WaveSecondEdge : SelfDestructEdge, second);
+            PlayImpactFeedback(second ? ShakeStrength.Medium : ShakeStrength.Weak, ShakeDuration.Short, hitStop: false);
+        }
+        catch (Exception ex)
+        {
+            GD.PrintErr($"[Kakarot][Vfx] Who else but me failed: {ex}");
+        }
+    }
+
+    // ── 气扩散 ────────────────────────────────────────────────
+    // 照常切集气姿势、出集气气焰；额外让气化成光点飘到每张会被升级的手牌上。
+    private const string KiDiffusionCardId = "KAKAROTMOD-KAKAROT_KI_DIFFUSION";
+
+    private static void TryPlayKiDiffusionVfx(Player player, CardPlay cardPlay, string cardEntryId, Node visualsRoot, Sprite2D staticModel)
+    {
+        if (!string.Equals(cardEntryId, KiDiffusionCardId, StringComparison.OrdinalIgnoreCase) || visualsRoot is not Node2D layer)
+        {
+            return;
+        }
+
+        try
+        {
+            var targets = new List<Vector2>();
+            var holders = new List<Control>();
+            // 手牌界面只显示本机玩家的牌，队友打这张时只播身上的气浪。
+            if (LocalContext.IsMe(player) && NPlayerHand.Instance is { } hand)
+            {
+                var toWorld = layer.GetCanvasTransform().AffineInverse();
+                foreach (var card in player.PlayerCombatState.Hand.Cards)
+                {
+                    if (card == cardPlay.Card || card.IsUpgraded || hand.GetCardHolder(card) is not { } holder)
+                    {
+                        continue;
+                    }
+
+                    targets.Add(toWorld * (holder.GetGlobalTransformWithCanvas() * (holder.Size * 0.5f)));
+                    holders.Add(holder);
+                }
+            }
+
+            var height = staticModel.Texture.GetHeight() * staticModel.GlobalScale.Y;
+            KakarotSignatureFx.KiDiffusion(layer, staticModel.ToGlobal(staticModel.GetRect().GetCenter()), height,
+                targets.ToArray(), SelfDestructCore, SelfDestructEdge, i =>
+                {
+                    if (GodotObject.IsInstanceValid(holders[i]))
+                    {
+                        KakarotSignatureFx.CardGlint(holders[i], holders[i].Size * 0.5f, SelfDestructCore);
+                    }
+                });
+        }
+        catch (Exception ex)
+        {
+            GD.PrintErr($"[Kakarot][Vfx] Ki diffusion failed: {ex}");
+        }
+    }
+
     // ── 天贯拳 ────────────────────────────────────────────────
-    // 「贯穿上天」——力的方向是垂直向上，用通用的横向溅射读不出来。
+    // 「贯穿上天」：上勾拳命中后，光柱从敌人脚下直冲屏幕顶。演出本体在 Fx/KakarotSignatureFx。
     public static Node2D CreateHeavenPiercingHitVfx(Creature enemy)
     {
         try
         {
-            var holder = new Node2D { Name = "KakarotHeavenPiercingFx", ZIndex = 31 };
-            if (TryGetCreatureChestWorld(enemy, out Vector2 chest))
+            // TopLevel：坐标直接用画布全局坐标，不受特效容器（Control）位置影响。
+            var holder = new Node2D { Name = "KakarotHeavenPiercingFx", TopLevel = true };
+            // 怪物大多是骨骼动画，没有 StaticModel 贴图，所以位置一律取引擎的受击框。
+            var enemyNode = NCombatRoom.Instance?.GetCreatureNode(enemy);
+            if (enemyNode == null)
             {
-                holder.TreeEntered += () =>
-                {
-                    if (GodotObject.IsInstanceValid(holder))
-                    {
-                        holder.GlobalPosition = chest;
-                    }
-                };
+                return holder;
             }
 
-            Color core = KiDefaultColor.Lerp(new Color(1f, 1f, 1f), 0.74f);
-
-            // 竖直光柱：把辉光横向压扁、纵向拉长。
-            var pillar = new Sprite2D
+            var chest = enemyNode.VfxSpawnPosition;
+            var groundY = enemyNode.GetBottomOfHitbox().Y;
+            var halfWidth = Mathf.Max(enemyNode.Hitbox.Size.X * 0.5f, 60f);
+            holder.TreeEntered += () => Callable.From(() =>
             {
-                Texture = CreateRadialGlowTexture(128, core, KiDefaultColor),
-                Centered = true,
-                Material = CreateAdditiveMaterial(),
-                Modulate = new Color(1f, 1f, 1f, 0f),
-                Scale = new Vector2(0.55f, 0.4f),
-                Position = new Vector2(0f, 30f),
-                ZIndex = 1,
-            };
-            holder.AddChild(pillar);
+                // 引擎的特效容器是 Control，不是 Node2D，所以光柱直接画在命中节点自己身上，播完再释放。
+                if (!GodotObject.IsInstanceValid(holder))
+                {
+                    return;
+                }
 
-            var tw = pillar.CreateTween();
-            tw.SetParallel(true);
-            tw.TweenProperty(pillar, "modulate:a", 1f, 0.05);
-            // 只往上长，所以位置和高度一起动，底端留在原地。
-            tw.TweenProperty(pillar, "scale", new Vector2(0.62f, 4.4f), 0.20)
-                .SetTrans(Tween.TransitionType.Expo).SetEase(Tween.EaseType.Out);
-            tw.TweenProperty(pillar, "position", new Vector2(0f, -190f), 0.20)
-                .SetTrans(Tween.TransitionType.Expo).SetEase(Tween.EaseType.Out);
-            tw.Chain().TweenProperty(pillar, "modulate:a", 0f, 0.16)
-                .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.In);
-            tw.Chain().TweenCallback(Callable.From(() => FreeIfValid(pillar)));
-
-            // 地面一圈薄环，给光柱一个「从这里冲出去」的落点。
-            SpawnBlastRing(holder, core, KiDefaultColor, 1.5f, 0.34f, 0.22f);
-
-            // 碎片和粒子都往上，形成贯穿感。
-            SpawnKiSparks(holder, 6, 0.62f, core,
-                -Mathf.Pi * 0.5f, Mathf.DegToRad(24f), 200f, 430f, 0.24f);
-            holder.AddChild(CreateBurst(
-                GetParticleDotTexture(), core, KiDefaultColor,
-                amount: 40, lifetime: 0.5f,
-                speedMin: 280f, speedMax: 640f,
-                scaleMin: 0.6f, scaleMax: 1.6f,
-                baseAngle: -Mathf.Pi * 0.5f, halfSpread: Mathf.DegToRad(20f),
-                gravity: new Vector2(0f, 260f), damping: 0f));
+                var topY = (holder.GetCanvasTransform().AffineInverse() * Vector2.Zero).Y;
+                Color core = KiDefaultColor.Lerp(new Color(1f, 1f, 1f), 0.74f);
+                KakarotSignatureFx.HeavenPiercing(holder, chest, groundY, topY, halfWidth, core, KiDefaultColor);
+                KakarotFxKit.FreeLater(holder, 2.5f);
+                PlaySfx(holder, "HeavenPiercingSfx", HeavenPiercingSfxPath, -4f, false);
+                PlayImpactFeedback(ShakeStrength.Strong, ShakeDuration.Normal, hitStop: true);
+            }).CallDeferred();
 
             return holder;
         }

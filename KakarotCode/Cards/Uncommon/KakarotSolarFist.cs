@@ -21,7 +21,7 @@ public class KakarotSolarFist() : KakarotCard(2, CardType.Skill, CardRarity.Unco
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await KakarotPowerCmd.Apply<DarkShacklesPower>(choiceContext, CombatState.HittableEnemies, DynamicVars["StrengthLoss"].BaseValue, Owner.Creature, this);
+        await PowerCmd.Apply<DarkShacklesPower>(choiceContext, CombatState.HittableEnemies, DynamicVars["StrengthLoss"].BaseValue, Owner.Creature, this);
     }
 
     protected override void OnUpgrade()

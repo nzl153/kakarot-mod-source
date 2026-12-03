@@ -10,6 +10,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 using KakarotMod.KakarotCode.Characters;
+using KakarotMod.KakarotCode.Characters.Fx;
 
 namespace KakarotMod.KakarotCode.Cards.Uncommon;
 
@@ -26,6 +27,12 @@ public class KakarotSelfDestruct() : KakarotCard(1, CardType.Skill, CardRarity.U
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromKakarotCard(this, cardPlay).TargetingAllOpponents(CombatState)
+            // 先攒气，炸开那一下再结算伤害。
+            .BeforeDamage(async () =>
+            {
+                KakarotCombatPresentation.PlaySelfDestruct(Owner);
+                await Cmd.Wait(KakarotSignatureFx.SelfDestructBlastSeconds);
+            })
             .Execute(choiceContext);
 
         await KakarotBetaCompat.DamageFromCard(

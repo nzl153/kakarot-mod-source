@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Commands;
 
 namespace KakarotMod.KakarotCode.Cards.Ancient;
 
@@ -16,7 +17,7 @@ public class KakarotFatherSonWave() : KakarotCard(3, CardType.Power, CardRarity.
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await KakarotPowerCmd.Apply<KakarotFatherSonWavePower>(choiceContext, Owner.Creature,
+        await PowerCmd.Apply<KakarotFatherSonWavePower>(choiceContext, Owner.Creature,
             DynamicVars["KakarotFatherSonWavePower"].BaseValue, Owner.Creature, this);
     }
 

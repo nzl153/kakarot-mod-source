@@ -24,7 +24,7 @@ public class KakarotUltraInstinctOmen() : KakarotCard(0, CardType.Skill, CardRar
         await PowerCmd.Remove<KakarotPerfectUltraInstinctPower>(creature);
 
         var omen = (KakarotUltraInstinctOmenPower)ModelDb.Power<KakarotUltraInstinctOmenPower>().ToMutable();
-        await KakarotPowerCmd.Apply(choiceContext, omen, creature, 1, creature, this);
+        await PowerCmd.Apply(choiceContext, omen, creature, 1, creature, this);
 
         var peak = CombatState.CreateCard<KakarotPeakUltraInstinct>(Owner);
         await CardPileCmd.AddGeneratedCardToCombat(peak, PileType.Hand, Owner);

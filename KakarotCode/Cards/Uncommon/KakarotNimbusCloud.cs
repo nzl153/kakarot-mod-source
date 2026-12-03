@@ -18,7 +18,7 @@ public class KakarotNimbusCloud() : KakarotCard(2, CardType.Power, CardRarity.Un
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await KakarotPowerCmd.Apply<KakarotNimbusCloudPower>(choiceContext, Owner.Creature, DynamicVars["KakarotNimbusCloudPower"].BaseValue, Owner.Creature, this);
+        await PowerCmd.Apply<KakarotNimbusCloudPower>(choiceContext, Owner.Creature, DynamicVars["KakarotNimbusCloudPower"].BaseValue, Owner.Creature, this);
     }
 
     protected override void OnUpgrade()

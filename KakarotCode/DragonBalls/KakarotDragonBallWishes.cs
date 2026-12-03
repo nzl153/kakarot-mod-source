@@ -150,7 +150,7 @@ internal static class KakarotDragonBallWishes
                     creature.CombatState.CreateCard<KakarotShenronSlay>(player), PileType.Hand, player);
                 break;
             case KakarotWish.NamekStrength:
-                await KakarotPowerCmd.Apply<StrengthPower>(context, creature,
+                await PowerCmd.Apply<StrengthPower>(context, creature,
                     card.DynamicVars["Strength"].BaseValue, creature, null);
                 break;
             case KakarotWish.NamekEnergy:
@@ -196,9 +196,9 @@ internal static class KakarotDragonBallWishes
     internal static async Task GrantBlackStarPower(PlayerChoiceContext context, Player player)
     {
         var vars = ModelDb.Card<KakarotWishBlackStarPower>().DynamicVars;
-        await KakarotPowerCmd.Apply<StrengthPower>(context, player.Creature,
+        await PowerCmd.Apply<StrengthPower>(context, player.Creature,
             vars["Strength"].BaseValue, player.Creature, null);
-        await KakarotPowerCmd.Apply<DexterityPower>(context, player.Creature,
+        await PowerCmd.Apply<DexterityPower>(context, player.Creature,
             vars["Dexterity"].BaseValue, player.Creature, null);
     }
 

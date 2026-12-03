@@ -3,6 +3,7 @@ using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Assets;
 using MegaCrit.Sts2.Core.Models;
+using KakarotMod.KakarotCode.Extensions;
 
 namespace KakarotMod.KakarotCode.Patches;
 
@@ -16,8 +17,7 @@ public static class KakarotTopPanelIconOutlineFallbackPatch
     [HarmonyPostfix]
     public static void IconTexturePostfix(CharacterModel __instance, ref Texture2D __result)
     {
-        var entry = __instance?.Id.Entry;
-        if (string.IsNullOrWhiteSpace(entry) || !entry.Contains("kakarot", StringComparison.OrdinalIgnoreCase))
+        if (!__instance.IsKakarot())
         {
             return;
         }
@@ -38,8 +38,7 @@ public static class KakarotTopPanelIconOutlineFallbackPatch
     [HarmonyPostfix]
     public static void IconOutlineTexturePostfix(CharacterModel __instance, ref Texture2D __result)
     {
-        var entry = __instance?.Id.Entry;
-        if (string.IsNullOrWhiteSpace(entry) || !entry.Contains("kakarot", StringComparison.OrdinalIgnoreCase))
+        if (!__instance.IsKakarot())
         {
             return;
         }

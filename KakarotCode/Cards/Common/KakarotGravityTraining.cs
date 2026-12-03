@@ -22,7 +22,7 @@ public class KakarotGravityTraining() : KakarotCard(1, CardType.Skill, CardRarit
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<KakarotSCellPower>()];
 
     protected override bool ShouldGlowGoldInternal =>
-        Owner?.Creature?.GetPower<SuperSaiyanFormPower>() != null;
+        Owner?.Creature.GetPower<SuperSaiyanFormPower>() != null;
 
     protected override IEnumerable<DynamicVar> CanonicalVars =>
     [
@@ -35,19 +35,11 @@ public class KakarotGravityTraining() : KakarotCard(1, CardType.Skill, CardRarit
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        var hpLoss = KakarotTrainingSelfHpCost.Resolve(HpCost, Owner.Creature);
-        await KakarotBetaCompat.DamageFromCard(
-            choiceContext,
-            Owner.Creature,
-            hpLoss,
-            ValueProp.Unblockable | ValueProp.Unpowered,
-            Owner.Creature,
-            this,
-            cardPlay);
+        await KakarotTrainingSelfHpCost.PayAsync(choiceContext, this, cardPlay, HpCost);
 
         await PlayerCmd.GainStars(DynamicVars["Stars"].BaseValue, Owner);
         await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, cardPlay);
-        await KakarotPowerCmd.Apply<KakarotTemporaryStrengthPower>(choiceContext,
+        await PowerCmd.Apply<KakarotTemporaryStrengthPower>(choiceContext,
             Owner.Creature,
             DynamicVars["StrengthTemp"].BaseValue,
             Owner.Creature,

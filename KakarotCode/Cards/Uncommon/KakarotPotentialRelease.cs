@@ -29,7 +29,7 @@ public class KakarotPotentialRelease() : KakarotCard(0, CardType.Power, CardRari
     {
         await CardPileCmd.Draw(choiceContext, 1, Owner);
         await PlayerCmd.GainEnergy(DynamicVars["Energy"].BaseValue, Owner);
-        await KakarotPowerCmd.Apply<KakarotBattleRhythmPower>(choiceContext, Owner.Creature, DynamicVars["KakarotBattleRhythmPower"].BaseValue, Owner.Creature, this);
+        await PowerCmd.Apply<KakarotBattleRhythmPower>(choiceContext, Owner.Creature, DynamicVars["KakarotBattleRhythmPower"].BaseValue, Owner.Creature, this);
     }
 
     protected override void OnUpgrade()

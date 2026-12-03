@@ -17,7 +17,7 @@ public class KakarotBattleRhythm() : KakarotCard(2, CardType.Power, CardRarity.C
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await KakarotPowerCmd.Apply<KakarotBattleRhythmPower>(choiceContext, Owner.Creature, DynamicVars["KakarotBattleRhythmPower"].BaseValue, Owner.Creature, this);
+        await PowerCmd.Apply<KakarotBattleRhythmPower>(choiceContext, Owner.Creature, DynamicVars["KakarotBattleRhythmPower"].BaseValue, Owner.Creature, this);
     }
 
     protected override void OnUpgrade()

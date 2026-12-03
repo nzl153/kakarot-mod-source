@@ -17,7 +17,7 @@ public class KakarotYouMadeMeMad() : KakarotCard(3, CardType.Power, CardRarity.U
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await KakarotPowerCmd.Apply<KakarotYouMadeMeMadPower>(choiceContext, Owner.Creature, DynamicVars["KakarotYouMadeMeMadPower"].BaseValue, Owner.Creature, this);
+        await PowerCmd.Apply<KakarotYouMadeMeMadPower>(choiceContext, Owner.Creature, DynamicVars["KakarotYouMadeMeMadPower"].BaseValue, Owner.Creature, this);
     }
 
     protected override void OnUpgrade()

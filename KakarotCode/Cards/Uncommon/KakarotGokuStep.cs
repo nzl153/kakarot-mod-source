@@ -49,7 +49,7 @@ public class KakarotGokuStep() : KakarotCard(2, CardType.Skill, CardRarity.Uncom
 
     {
 
-        await KakarotPowerCmd.Apply<KakarotDoubleNextSkillPower>(choiceContext, Owner.Creature, 1, Owner.Creature, this);
+        await PowerCmd.Apply<KakarotDoubleNextSkillPower>(choiceContext, Owner.Creature, 1, Owner.Creature, this);
 
     }
 

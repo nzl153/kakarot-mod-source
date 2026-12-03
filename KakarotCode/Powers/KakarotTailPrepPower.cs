@@ -79,7 +79,7 @@ public sealed class KakarotTailPrepPower : KakarotPower
         Flash();
         if (_temporaryStrengthApplied && _damageBonus > 0)
         {
-            await KakarotPowerCmd.Apply<StrengthPower>(choiceContext, Owner, -_damageBonus, Owner, null, silent: true);
+            await PowerCmd.Apply<StrengthPower>(choiceContext, Owner, -_damageBonus, Owner, null, silent: true);
             _temporaryStrengthApplied = false;
         }
 

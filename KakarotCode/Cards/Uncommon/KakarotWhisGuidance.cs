@@ -34,7 +34,7 @@ public class KakarotWhisGuidance() : KakarotCard(1, CardType.Skill, CardRarity.U
 
         var power = (KakarotWhisGuidancePower)ModelDb.Power<KakarotWhisGuidancePower>().ToMutable();
         power.Configure(ritualProgressAtTurnStart);
-        await KakarotPowerCmd.Apply(choiceContext, power, Owner.Creature, total, Owner.Creature, this);
+        await PowerCmd.Apply(choiceContext, power, Owner.Creature, total, Owner.Creature, this);
     }
 
     protected override void OnUpgrade()

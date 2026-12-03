@@ -19,9 +19,6 @@ public sealed class KakarotPerfectUltraInstinctPower : KakarotPower
     private const int StatBonus = 20;
     private const int DodgeChance = 90;
 
-    private int _strengthBonus = StatBonus;
-    private int _dexterityBonus = StatBonus;
-
     public override MegaCrit.Sts2.Core.Entities.Powers.PowerInstanceType InstanceType => MegaCrit.Sts2.Core.Entities.Powers.PowerInstanceType.Instanced;
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
@@ -35,8 +32,8 @@ public sealed class KakarotPerfectUltraInstinctPower : KakarotPower
 
     public override async Task BeforeApplied(Creature target, decimal amount, Creature applier, CardModel cardSource)
     {
-        await KakarotPowerCmd.Apply<StrengthPower>(target, _strengthBonus, target, cardSource);
-        await KakarotPowerCmd.Apply<DexterityPower>(target, _dexterityBonus, target, cardSource);
+        await KakarotPowerCmd.Apply<StrengthPower>(target, StatBonus, target, cardSource);
+        await KakarotPowerCmd.Apply<DexterityPower>(target, StatBonus, target, cardSource);
     }
 
     public override Task AfterApplied(Creature applier, CardModel cardSource)
@@ -47,8 +44,8 @@ public sealed class KakarotPerfectUltraInstinctPower : KakarotPower
 
     public override async Task AfterRemoved(Creature oldOwner)
     {
-        await KakarotPowerCmd.Apply<StrengthPower>(oldOwner, -_strengthBonus, oldOwner, null);
-        await KakarotPowerCmd.Apply<DexterityPower>(oldOwner, -_dexterityBonus, oldOwner, null);
+        await KakarotPowerCmd.Apply<StrengthPower>(oldOwner, -StatBonus, oldOwner, null);
+        await KakarotPowerCmd.Apply<DexterityPower>(oldOwner, -StatBonus, oldOwner, null);
         KakarotFormVisuals.Refresh(oldOwner);
     }
 

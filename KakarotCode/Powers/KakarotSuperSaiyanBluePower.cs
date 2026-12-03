@@ -18,9 +18,6 @@ public sealed class KakarotSuperSaiyanBluePower : KakarotPower
     private const int DexterityBonus = 6;
     private const int RagePerTurn = 2;
 
-    private int _strengthBonus = StrengthBonus;
-    private int _dexterityBonus = DexterityBonus;
-
     public override MegaCrit.Sts2.Core.Entities.Powers.PowerInstanceType InstanceType => MegaCrit.Sts2.Core.Entities.Powers.PowerInstanceType.Instanced;
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
@@ -47,8 +44,8 @@ public sealed class KakarotSuperSaiyanBluePower : KakarotPower
 
     public override async Task BeforeApplied(Creature target, decimal amount, Creature applier, CardModel cardSource)
     {
-        await KakarotPowerCmd.Apply<StrengthPower>(target, _strengthBonus, target, cardSource);
-        await KakarotPowerCmd.Apply<DexterityPower>(target, _dexterityBonus, target, cardSource);
+        await KakarotPowerCmd.Apply<StrengthPower>(target, StrengthBonus, target, cardSource);
+        await KakarotPowerCmd.Apply<DexterityPower>(target, DexterityBonus, target, cardSource);
     }
 
     public override Task AfterApplied(Creature applier, CardModel cardSource)
@@ -59,8 +56,8 @@ public sealed class KakarotSuperSaiyanBluePower : KakarotPower
 
     public override async Task AfterRemoved(Creature oldOwner)
     {
-        await KakarotPowerCmd.Apply<StrengthPower>(oldOwner, -_strengthBonus, oldOwner, null);
-        await KakarotPowerCmd.Apply<DexterityPower>(oldOwner, -_dexterityBonus, oldOwner, null);
+        await KakarotPowerCmd.Apply<StrengthPower>(oldOwner, -StrengthBonus, oldOwner, null);
+        await KakarotPowerCmd.Apply<DexterityPower>(oldOwner, -DexterityBonus, oldOwner, null);
         KakarotFormVisuals.Refresh(oldOwner);
     }
 }

@@ -26,7 +26,7 @@ public class KakarotSuperSaiyanGodTransform() : KakarotCard(0, CardType.Skill, C
         {
             try
             {
-                return base.IsPlayable && Owner?.Creature?.GetPower<KakarotSuperSaiyanGodPower>() == null;
+                return base.IsPlayable && Owner?.Creature.GetPower<KakarotSuperSaiyanGodPower>() == null;
             }
             catch (CanonicalModelException)
             {
@@ -48,7 +48,7 @@ public class KakarotSuperSaiyanGodTransform() : KakarotCard(0, CardType.Skill, C
 
     public static async Task EnterSuperSaiyanGodForm(PlayerChoiceContext choiceContext, Player owner, CardModel sourceCard, bool addGodKiCard)
     {
-        if (owner?.Creature == null)
+        if (owner == null)
         {
             GD.PrintErr("[Kakarot] EnterSuperSaiyanGodForm aborted: owner/creature is null.");
             return;
@@ -58,7 +58,7 @@ public class KakarotSuperSaiyanGodTransform() : KakarotCard(0, CardType.Skill, C
         await KakarotUltraInstinctTriggerHelper.RemoveAllTransformPowers(creature);
 
         var god = (KakarotSuperSaiyanGodPower)ModelDb.Power<KakarotSuperSaiyanGodPower>().ToMutable();
-        await KakarotPowerCmd.Apply(choiceContext, god, creature, 1, creature, sourceCard);
+        await PowerCmd.Apply(choiceContext, god, creature, 1, creature, sourceCard);
 
         KakarotFormVisuals.Refresh(creature);
 

@@ -21,7 +21,7 @@ public class KakarotRageBurning() : KakarotCard(0, CardType.Skill, CardRarity.Un
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await KakarotPowerCmd.Apply<StrengthPower>(choiceContext, Owner.Creature, DynamicVars["Strength"].BaseValue, Owner.Creature, this);
+        await PowerCmd.Apply<StrengthPower>(choiceContext, Owner.Creature, DynamicVars["Strength"].BaseValue, Owner.Creature, this);
 
         var drawPile = Owner.PlayerCombatState.DrawPile;
         if (drawPile.Cards.Count > 0)

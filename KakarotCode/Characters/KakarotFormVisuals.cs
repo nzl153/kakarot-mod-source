@@ -4,6 +4,7 @@ using KakarotMod.KakarotCode.Powers;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using KakarotMod.KakarotCode.Daima;
+using KakarotMod.KakarotCode.Extensions;
 
 namespace KakarotMod.KakarotCode.Characters;
 
@@ -51,7 +52,7 @@ public static class KakarotFormVisuals
     // 聚气图逐个形态补，没有就不切，不能回退成普通形态的脸。
     public static string ResolveChargePosePath(Creature creature)
     {
-        if (creature == null || !IsKakarot(creature))
+        if (creature == null || !creature.IsKakarot())
         {
             return null;
         }
@@ -63,7 +64,7 @@ public static class KakarotFormVisuals
     // 变身用的姿势：爆发型扎马步，内敛型（超赛神、自在极意）沿用聚气姿势。马步图没补的形态先用聚气图。
     public static string ResolveTransformPosePath(Creature creature, bool restrained)
     {
-        if (!restrained && creature != null && IsKakarot(creature))
+        if (!restrained && creature != null && creature.IsKakarot())
         {
             var path = ToPosePath(ResolveModelPath(creature), "_transform_pose");
             if (path != null && ResourceLoader.Exists(path))
@@ -78,7 +79,7 @@ public static class KakarotFormVisuals
     // Missing form-specific poses fall back to the base pose.
     private static string ResolvePosePath(Creature creature, string suffix)
     {
-        if (creature == null || !IsKakarot(creature))
+        if (creature == null || !creature.IsKakarot())
         {
             return null;
         }
@@ -154,7 +155,7 @@ public static class KakarotFormVisuals
     {
         try
         {
-            if (!IsKakarot(creature))
+            if (!creature.IsKakarot())
             {
                 return;
             }
@@ -215,8 +216,9 @@ public static class KakarotFormVisuals
             KakarotCombatPresentation.StartIdleBreathing(staticModel, AlivePosition, AliveScale);
             KakarotAuraVfx.NotifyFormChangedDeferred(staticModel, creature);
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotFormVisuals.Refresh failed: {ex.Message}");
         }
     }
 
@@ -224,7 +226,7 @@ public static class KakarotFormVisuals
     {
         try
         {
-            if (!IsKakarot(creature) || creature.IsDead)
+            if (!creature.IsKakarot() || creature.IsDead)
             {
                 return;
             }
@@ -240,8 +242,9 @@ public static class KakarotFormVisuals
 
             ApplyFacing(creature, staticModel);
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotFormVisuals.RefreshFacing failed: {ex.Message}");
         }
     }
 
@@ -249,7 +252,7 @@ public static class KakarotFormVisuals
     {
         try
         {
-            if (!IsKakarot(creature) || creature.IsDead || target == null || target.IsDead)
+            if (!creature.IsKakarot() || creature.IsDead || target == null || target.IsDead)
             {
                 return;
             }
@@ -268,8 +271,9 @@ public static class KakarotFormVisuals
                 ApplyFacing(creature, staticModel);
             }
         }
-        catch
+        catch (Exception ex)
         {
+            GD.PrintErr($"[Kakarot][Vfx] KakarotFormVisuals.RefreshFacingToTarget failed: {ex.Message}");
         }
     }
 
@@ -369,12 +373,6 @@ public static class KakarotFormVisuals
         }
 
         return BaseModelPath;
-    }
-
-    private static bool IsKakarot(Creature creature)
-    {
-        var entry = creature.Player?.Character?.Id.Entry;
-        return !string.IsNullOrWhiteSpace(entry) && entry.Contains("kakarot", StringComparison.OrdinalIgnoreCase);
     }
 
     private static string FirstExistingPath(string[] paths)

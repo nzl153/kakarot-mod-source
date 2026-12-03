@@ -44,9 +44,4 @@ public sealed class KakarotInsightUltraInstinctPower : KakarotPower
         DynamicVars["Bonus"].BaseValue = TotalBonus;
         InvokeDisplayAmountChanged();
     }
-
-    public override Task AfterRemoved(Creature oldOwner)
-    {
-        return Task.CompletedTask;
-    }
 }

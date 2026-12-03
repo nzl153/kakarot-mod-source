@@ -19,12 +19,12 @@ public class KakarotPrinceTactics() : KakarotCard(3, CardType.Power, CardRarity.
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await KakarotPowerCmd.Apply<KakarotPrinceTacticsPower>(choiceContext, Owner.Creature, 1m, Owner.Creature, this);
+        await PowerCmd.Apply<KakarotPrinceTacticsPower>(choiceContext, Owner.Creature, 1m, Owner.Creature, this);
 
         var bonusDamage = DynamicVars["Damage"].BaseValue - KakarotPrinceTacticsPower.BaseDamagePerStack;
         if (bonusDamage > 0m && Owner.Creature.HasPower<KakarotPrinceTacticsPower>())
         {
-            await KakarotPowerCmd.Apply<KakarotPrinceTacticsBonusDamagePower>(
+            await PowerCmd.Apply<KakarotPrinceTacticsBonusDamagePower>(
                 choiceContext,
                 Owner.Creature,
                 bonusDamage,

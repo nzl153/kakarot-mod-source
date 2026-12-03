@@ -62,7 +62,7 @@ public sealed class KakarotSCellPower : KakarotPower
 
         var power = (KakarotSCellPower)ModelDb.Power<KakarotSCellPower>().ToMutable();
         power.Configure(next);
-        await KakarotPowerCmd.Apply(choiceContext, power, creature, next, creature, cardSource);
+        await PowerCmd.Apply(choiceContext, power, creature, next, creature, cardSource);
 
         if (current < TransformCardCellThreshold && next >= TransformCardCellThreshold && creature.CombatState != null)
         {
@@ -74,8 +74,8 @@ public sealed class KakarotSCellPower : KakarotPower
         var newMilestones = next / StatMilestoneStep;
         for (var i = oldMilestones; i < newMilestones; i++)
         {
-            await KakarotPowerCmd.Apply<StrengthPower>(choiceContext, creature, 2m, creature, null);
-            await KakarotPowerCmd.Apply<DexterityPower>(choiceContext, creature, 2m, creature, null);
+            await PowerCmd.Apply<StrengthPower>(choiceContext, creature, 2m, creature, null);
+            await PowerCmd.Apply<DexterityPower>(choiceContext, creature, 2m, creature, null);
         }
     }
 

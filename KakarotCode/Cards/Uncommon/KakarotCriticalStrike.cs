@@ -28,7 +28,7 @@ public class KakarotCriticalStrike() : KakarotCard(2, CardType.Attack, CardRarit
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         await CommonActions.CardAttack(this, cardPlay).Execute(choiceContext);
-        await KakarotPowerCmd.Apply<VulnerablePower>(choiceContext, cardPlay.Target, DynamicVars.Vulnerable.BaseValue, Owner.Creature, this);
+        await PowerCmd.Apply<VulnerablePower>(choiceContext, cardPlay.Target, DynamicVars.Vulnerable.BaseValue, Owner.Creature, this);
         await PlayerCmd.GainStars(DynamicVars["Stars"].BaseValue, Owner);
 
         if (Owner.PlayerCombatState.Hand.Cards.Count == 0)

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using BaseLib.Utils;
 using KakarotMod.KakarotCode.Helpers;
@@ -36,25 +35,10 @@ public class KakarotSavagePunch() : KakarotCard(1, CardType.Attack, CardRarity.U
         await CommonActions.CardAttack(this, cardPlay).Execute(choiceContext);
         if (cardPlay.Target != null && !cardPlay.Target.IsDead)
         {
-            await KakarotPowerCmd.Apply<VulnerablePower>(choiceContext, cardPlay.Target, DynamicVars.Vulnerable.BaseValue, Owner.Creature, this);
+            await PowerCmd.Apply<VulnerablePower>(choiceContext, cardPlay.Target, DynamicVars.Vulnerable.BaseValue, Owner.Creature, this);
         }
 
-        // Exclude this card from count to avoid requesting impossible picks while it's being played.
-        var selectableCount = Owner.PlayerCombatState.Hand.Cards.Count(c => c != this);
-        var pickCount = System.Math.Min((int)DynamicVars["PickCount"].BaseValue, selectableCount);
-        if (pickCount <= 0)
-        {
-            return;
-        }
-
-        // Use range selection so UI can safely confirm even when transient hand state changes.
-        var chosen = await KakarotCardSelectHelper.FromHandSelectRangeAsync(choiceContext, Owner, 0, pickCount, this);
-
-        foreach (var card in chosen.Where(c => c != null && c != this).Take(pickCount))
-        {
-            card.AddKeyword(KakarotWildKeyword.Wild);
-            KakarotWildHelper.EnsureWildActsUpgradedIfSs4(Owner, card);
-        }
+        await KakarotWildHelper.GrantWildToSelectedHandCardsAsync(choiceContext, Owner, this, (int)DynamicVars["PickCount"].BaseValue);
     }
 
     protected override void OnUpgrade()

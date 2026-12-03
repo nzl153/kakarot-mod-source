@@ -28,9 +28,4 @@ public sealed class KakarotJusticeHeartRitualPower : KakarotPower
         InvokeDisplayAmountChanged();
         return Task.CompletedTask;
     }
-
-    public override Task AfterRemoved(Creature oldOwner)
-    {
-        return Task.CompletedTask;
-    }
 }

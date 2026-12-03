@@ -29,8 +29,8 @@ public class KakarotRockPaperScissors() : KakarotCard(0, CardType.Skill, CardRar
         var roll = Owner.RunState.Rng.Niche.NextInt(100);
         if (roll < DynamicVars["BuffChance"].IntValue)
         {
-            await KakarotPowerCmd.Apply<StrengthPower>(choiceContext, Owner.Creature, DynamicVars["Strength"].BaseValue, Owner.Creature, this);
-            await KakarotPowerCmd.Apply<DexterityPower>(choiceContext, Owner.Creature, DynamicVars["Dexterity"].BaseValue, Owner.Creature, this);
+            await PowerCmd.Apply<StrengthPower>(choiceContext, Owner.Creature, DynamicVars["Strength"].BaseValue, Owner.Creature, this);
+            await PowerCmd.Apply<DexterityPower>(choiceContext, Owner.Creature, DynamicVars["Dexterity"].BaseValue, Owner.Creature, this);
             return;
         }
 

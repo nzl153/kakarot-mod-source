@@ -75,7 +75,7 @@ public sealed class KakarotPowerOfWildnessPower : KakarotPower
         Flash();
         if (StrengthGain > 0)
         {
-            await KakarotPowerCmd.Apply<KakarotTemporaryStrengthPower>(choiceContext, Owner, StrengthGain, Owner, null);
+            await PowerCmd.Apply<KakarotTemporaryStrengthPower>(choiceContext, Owner, StrengthGain, Owner, null);
         }
 
         if (BlockGain > 0)
