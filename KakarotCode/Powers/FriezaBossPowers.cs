@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
@@ -74,7 +75,24 @@ public sealed class FriezaDeathSaucerPower : KakarotPower
     [
         new DynamicVar("Damage", 0m),
         new DynamicVar("Threshold", 70m),
+        new DynamicVar("SaucerDamage", 22m),
     ];
+
+    public override LocString Description
+    {
+        get
+        {
+            LocString description = base.Description;
+            description.Add("SaucerDamage", FriezaBoss.DeathSaucerDamage);
+            return description;
+        }
+    }
+
+    public override Task BeforeApplied(Creature target, decimal amount, Creature? applier, CardModel? cardSource)
+    {
+        DynamicVars["SaucerDamage"].BaseValue = FriezaBoss.DeathSaucerDamage;
+        return Task.CompletedTask;
+    }
 
     public void SetProgress(int targetIndex, int damage, int threshold)
     {
@@ -82,6 +100,7 @@ public sealed class FriezaDeathSaucerPower : KakarotPower
         int cappedDamage = Math.Clamp(damage, 0, threshold);
         DynamicVars["Damage"].BaseValue = cappedDamage;
         DynamicVars["Threshold"].BaseValue = threshold;
+        DynamicVars["SaucerDamage"].BaseValue = FriezaBoss.DeathSaucerDamage;
         SetAmount((Math.Max(0, targetIndex) + 1) * TargetStride + cappedDamage + 1);
     }
 }
@@ -174,6 +193,24 @@ public sealed class FriezaRecoomeChargePower : KakarotPower
         new DynamicVar("Heavy", 20m),
         new DynamicVar("Broken", 8m),
     ];
+
+    public override LocString Description
+    {
+        get
+        {
+            LocString description = base.Description;
+            description.Add("Heavy", FriezaRecoome.HeavyDamage);
+            description.Add("Broken", FriezaRecoome.HeavyBrokenDamage);
+            return description;
+        }
+    }
+
+    public override Task BeforeApplied(Creature target, decimal amount, Creature? applier, CardModel? cardSource)
+    {
+        DynamicVars["Heavy"].BaseValue = FriezaRecoome.HeavyDamage;
+        DynamicVars["Broken"].BaseValue = FriezaRecoome.HeavyBrokenDamage;
+        return Task.CompletedTask;
+    }
 }
 
 // 基纽还没换过身。第一次号令时若巴特与吉斯存活，两边交换当前生命值。
@@ -188,4 +225,17 @@ public sealed class FriezaJeiceComboPower : KakarotPower
 {
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Single;
+
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
+    [
+        new DynamicVar("CometDamage", 4m),
+        new DynamicVar("CometWeakDamage", 3m),
+    ];
+
+    public override Task BeforeApplied(Creature target, decimal amount, Creature? applier, CardModel? cardSource)
+    {
+        DynamicVars["CometDamage"].BaseValue = FriezaBurterJeice.CometDamage;
+        DynamicVars["CometWeakDamage"].BaseValue = FriezaBurterJeice.CometWeakDamage;
+        return Task.CompletedTask;
+    }
 }

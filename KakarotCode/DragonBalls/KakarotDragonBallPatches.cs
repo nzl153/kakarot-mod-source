@@ -50,8 +50,17 @@ public static class KakarotDragonBallClickPatch
     {
         if (__instance is not NRelicInventoryHolder holder
             || inputEvent is not InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true }
-            || holder.Relic?.Model is not KakarotSevenDragonBalls relic
-            || !LocalContext.IsMe(relic.Owner) || CombatManager.Instance.PlayerActionsDisabled
+            || holder.Relic?.Model is not KakarotSevenDragonBalls relic)
+        {
+            return;
+        }
+
+        TryActivate(relic);
+    }
+
+    internal static void TryActivate(KakarotSevenDragonBalls relic)
+    {
+        if (!LocalContext.IsMe(relic.Owner) || CombatManager.Instance.PlayerActionsDisabled
             || !relic.CanSummon || relic.RequestPending)
         {
             return;
@@ -127,7 +136,7 @@ public static class KakarotDragonBallAncientProceedPatch
         var tree = (SceneTree)Engine.GetMainLoop();
         while (RunManager.Instance.DebugOnlyGetState() == state)
         {
-            var events = RunManager.Instance.EventSynchronizer.Events;
+            var events = RunManager.Instance.EventSynchronizer.Events.ToList();
             if (events.Count >= state.Players.Count && events.All(e => e.IsFinished))
             {
                 return;

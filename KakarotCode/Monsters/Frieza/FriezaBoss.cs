@@ -12,12 +12,14 @@ using MegaCrit.Sts2.Core.Audio;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Commands.Builders;
+using MegaCrit.Sts2.Core.Entities.Ascension;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Potions;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.MonsterMoves.Intents;
@@ -31,14 +33,45 @@ public sealed class FriezaBoss : CustomMonsterModel
 {
     // Encounter balance values are centralized here.
     private const int WhiteHp = 290;
-    private const int GoldenHp = 450;
-    private const int BlackHp = 520;
-    private const int GoldenPhaseStrength = 4;
+    private const int WhiteHpAscension = 307;
+    private const int GoldenHp = 420;
+    private const int GoldenHpAscension = 445;
+    private const int BlackHp = 460;
+    private const int BlackHpAscension = 488;
+    private const int GoldenPhaseStrength = 3;
     private const int SaucerDamagePerPlayer = 65;
     private const decimal SupernovaThresholdRatio = 0.25m;
 
+    // 攻击伤害（基础值 / A9 进阶值）
+    private const int WhitePsychicPressureDamage = 15;
+    private const int WhitePsychicPressureDamageAscension = 18;
+    private const int WhiteContemptuousFingerDamage = 10;
+    private const int WhiteContemptuousFingerDamageAscension = 12;
+    private const int WhiteDeathBeamDamage = 24;
+    private const int WhiteDeathBeamDamageAscension = 29;
+
+    private const int GoldenBarrageHitDamage = 8;
+    private const int GoldenBarrageHitDamageAscension = 10;
+    private const int GoldenDeathBeamDamage = 28;
+    private const int GoldenDeathBeamDamageAscension = 34;
+    private const int GoldenHeavyHitDamage = 32;
+    private const int GoldenHeavyHitDamageAscension = 38;
+    private const int DeathSaucerReturnDamage = 22;
+    private const int DeathSaucerReturnDamageAscension = 26;
+
+    private const int BlackFlashHitDamage = 35;
+    private const int BlackFlashHitDamageAscension = 42;
+    private const int BlackBurstHitDamage = 9;
+    private const int BlackBurstHitDamageAscension = 11;
+    private const int EmperorShockwaveHitDamage = 34;
+    private const int EmperorShockwaveHitDamageAscension = 41;
+    private const int FinalBeamHitDamage = 34;
+    private const int FinalBeamHitDamageAscension = 41;
+    private const int SupernovaAttackDamage = 15;
+    private const int SupernovaAttackDamageAscension = 18;
+
     // 引爆是直接扣血，不是攻击，所以不参与力量/易伤结算。
-    private const decimal SupernovaDetonateHpLoss = 70m;
+    private const decimal SupernovaDetonateHpLoss = 60m;
 
     private int _phase = 1;
     private int _phaseMoveIndex;
@@ -75,10 +108,26 @@ public sealed class FriezaBoss : CustomMonsterModel
 
     public override string CustomVisualPath => FriezaVisualPath;
     protected override string VisualsPath => FriezaVisualPath;
-    public override int MinInitialHp => WhiteHp;
-    public override int MaxInitialHp => WhiteHp;
+    public override int MinInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, WhiteHpAscension, WhiteHp);
+    public override int MaxInitialHp => MinInitialHp;
     public override bool HasDeathSfx => false;
     public override DamageSfxType TakeDamageSfxType => DamageSfxType.Magic;
+
+    private static int GoldenPhaseHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, GoldenHpAscension, GoldenHp);
+    private static int BlackPhaseHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, BlackHpAscension, BlackHp);
+
+    private static int PsychicPressureDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, WhitePsychicPressureDamageAscension, WhitePsychicPressureDamage);
+    private static int ContemptuousFingerDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, WhiteContemptuousFingerDamageAscension, WhiteContemptuousFingerDamage);
+    private static int Phase1DeathBeamDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, WhiteDeathBeamDamageAscension, WhiteDeathBeamDamage);
+    private static int GoldenBarrageDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, GoldenBarrageHitDamageAscension, GoldenBarrageHitDamage);
+    private static int Phase2DeathBeamDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, GoldenDeathBeamDamageAscension, GoldenDeathBeamDamage);
+    private static int GoldenHeavyDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, GoldenHeavyHitDamageAscension, GoldenHeavyHitDamage);
+    public static int DeathSaucerDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, DeathSaucerReturnDamageAscension, DeathSaucerReturnDamage);
+    private static int BlackFlashDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, BlackFlashHitDamageAscension, BlackFlashHitDamage);
+    private static int BlackBurstDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, BlackBurstHitDamageAscension, BlackBurstHitDamage);
+    private static int EmperorShockwaveDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, EmperorShockwaveHitDamageAscension, EmperorShockwaveHitDamage);
+    private static int FinalBeamDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, FinalBeamHitDamageAscension, FinalBeamHitDamage);
+    private static int SupernovaDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, SupernovaAttackDamageAscension, SupernovaAttackDamage);
 
     public int Phase
     {
@@ -259,43 +308,43 @@ public sealed class FriezaBoss : CustomMonsterModel
         _psychicPressure = new MoveState(
             "PSYCHIC_PRESSURE",
             PsychicPressure,
-            new SingleAttackIntent(15),
+            new SingleAttackIntent(PsychicPressureDamage),
             new DebuffIntent());
         _contemptuousFinger = new MoveState(
             "CONTEMPTUOUS_FINGER",
             ContemptuousFinger,
-            new MultiAttackIntent(10, 2),
+            new MultiAttackIntent(ContemptuousFingerDamage, 2),
             new DebuffIntent());
-        _deathBeam = new MoveState("DEATH_BEAM", DeathBeam, new SingleAttackIntent(() => Phase == 1 ? 24m : 30m));
+        _deathBeam = new MoveState("DEATH_BEAM", DeathBeam, new SingleAttackIntent(() => Phase == 1 ? Phase1DeathBeamDamage : Phase2DeathBeamDamage));
         _emperorOrder = new MoveState("EMPEROR_ORDER", EmperorOrder, new DefendIntent());
 
-        _goldenBarrage = new MoveState("GOLDEN_BARRAGE", GoldenBarrage, new MultiAttackIntent(8, 5));
+        _goldenBarrage = new MoveState("GOLDEN_BARRAGE", GoldenBarrage, new MultiAttackIntent(GoldenBarrageDamage, 5));
         _deathSaucer = new MoveState("DEATH_SAUCER", DeathSaucer, new DebuffIntent());
         _resolveSaucer = new MoveState("DEATH_SAUCER_RETURN", ResolveDeathSaucer, new UnknownIntent());
         _goldenHeavy = new MoveState(
             "GOLDEN_HEAVY",
             GoldenHeavy,
-            new SingleAttackIntent(34),
+            new SingleAttackIntent(GoldenHeavyDamage),
             new DebuffIntent());
 
-        _blackFlash = new MoveState("BLACK_FLASH", BlackFlash, new SingleAttackIntent(40));
-        _blackBurst = new MoveState("BLACK_BURST", BlackBurst, new MultiAttackIntent(10, 4));
+        _blackFlash = new MoveState("BLACK_FLASH", BlackFlash, new SingleAttackIntent(BlackFlashDamage));
+        _blackBurst = new MoveState("BLACK_BURST", BlackBurst, new MultiAttackIntent(BlackBurstDamage, 4));
         _emperorShockwave = new MoveState(
             "EMPEROR_SHOCKWAVE",
             EmperorShockwave,
-            new SingleAttackIntent(34),
+            new SingleAttackIntent(EmperorShockwaveDamage),
             new DebuffIntent());
-        _finalBeam = new MoveState("FINAL_BEAM", FinalBeam, new SingleAttackIntent(40), new CardDebuffIntent());
+        _finalBeam = new MoveState("FINAL_BEAM", FinalBeam, new SingleAttackIntent(FinalBeamDamage), new CardDebuffIntent());
         _supernovaStart = new MoveState(
             "SUPERNOVA_START",
             SupernovaStart,
-            new SingleAttackIntent(15),
+            new SingleAttackIntent(SupernovaDamage),
             new DefendIntent(),
             new BuffIntent());
         _supernovaCharge = new MoveState(
             "SUPERNOVA_CHARGE",
             SupernovaCharge,
-            new SingleAttackIntent(15),
+            new SingleAttackIntent(SupernovaDamage),
             new BuffIntent());
         _supernovaDetonate = new MoveState("SUPERNOVA_DETONATE", SupernovaDetonate, new DeathBlowIntent(() => SupernovaDetonateHpLoss));
         _supernovaStun = new MoveState("SUPERNOVA_BROKEN", SupernovaStun, new StunIntent());
@@ -360,7 +409,11 @@ public sealed class FriezaBoss : CustomMonsterModel
         decimal amount,
         ValueProp props,
         Creature? dealer,
-        CardModel? cardSource)
+        CardModel? cardSource
+#if STS2_V115
+        , DamagePreviewTiming timing
+#endif
+        )
     {
         if (target != Creature || Phase >= 3)
         {
@@ -613,6 +666,8 @@ public sealed class FriezaBoss : CustomMonsterModel
             await CreatureCmd.Escape(first);
         }
 
+        // 第二波站第一波的位置：等撤退的立绘飞走再出场，免得叠在一起。
+        await Cmd.Wait(0.45f);
         Creature ginyu = await CreatureCmd.Add<FriezaCaptainGinyu>(CombatState, "support3");
         Creature burterJeice = await CreatureCmd.Add<FriezaBurterJeice>(CombatState, "support4");
         FriezaBossVisuals.PlaySummonEffect(ginyu);
@@ -652,7 +707,7 @@ public sealed class FriezaBoss : CustomMonsterModel
         PhaseMoveIndex = 0;
         if (Phase == 2)
         {
-            await SetPhaseHp(GoldenHp);
+            await SetPhaseHp(GoldenPhaseHp);
             GoldenStrengthRemaining = GoldenPhaseStrength;
             await KakarotPowerCmd.Apply<ArtifactPower>(Creature, 3m, Creature, null);
             await KakarotPowerCmd.Apply<StrengthPower>(Creature, GoldenPhaseStrength, Creature, null);
@@ -665,7 +720,7 @@ public sealed class FriezaBoss : CustomMonsterModel
         else
         {
             FriezaBossVisuals.ClearSaucerTarget();
-            await SetPhaseHp(BlackHp);
+            await SetPhaseHp(BlackPhaseHp);
             await KakarotPowerCmd.Apply<ArtifactPower>(Creature, 3m, Creature, null);
             await CreatureCmd.GainBlock(Creature, 80m, ValueProp.Move, null);
             foreach (Player player in CombatState.Players.Where(static player => player.Creature.IsAlive))
@@ -706,7 +761,7 @@ public sealed class FriezaBoss : CustomMonsterModel
             PhaseBeamColor,
             thickness: 0.15f,
             dark: PhaseBeamIsDark);
-        await Attack(15, hitFx: "vfx/vfx_attack_lightning");
+        await Attack(PsychicPressureDamage, hitFx: "vfx/vfx_attack_lightning");
         await KakarotPowerCmd.Apply<FrailPower>(targets, 1m, Creature, null);
         AdvanceMove();
     }
@@ -721,7 +776,7 @@ public sealed class FriezaBoss : CustomMonsterModel
             bursts: 2,
             thickness: 0.11f,
             dark: PhaseBeamIsDark);
-        await Attack(10, 2, "vfx/vfx_attack_lightning");
+        await Attack(ContemptuousFingerDamage, 2, "vfx/vfx_attack_lightning");
         await KakarotPowerCmd.Apply<VulnerablePower>(targets, 1m, Creature, null);
         AdvanceMove();
     }
@@ -735,7 +790,7 @@ public sealed class FriezaBoss : CustomMonsterModel
             PhaseBeamColor,
             thickness: Phase == 1 ? 0.20f : 0.24f,
             dark: PhaseBeamIsDark);
-        await Attack(Phase == 1 ? 24 : 30, hitFx: "vfx/vfx_attack_lightning");
+        await Attack(Phase == 1 ? Phase1DeathBeamDamage : Phase2DeathBeamDamage, hitFx: "vfx/vfx_attack_lightning");
         AdvanceMove();
         await FinishGoldenMove();
     }
@@ -764,7 +819,7 @@ public sealed class FriezaBoss : CustomMonsterModel
             hits: 5,
             size: 1.05f,
             arcHeight: 72f);
-        await Attack(8, 5, "vfx/vfx_attack_blunt");
+        await Attack(GoldenBarrageDamage, 5, "vfx/vfx_attack_blunt");
         await FinishGoldenMove();
     }
 
@@ -830,7 +885,7 @@ public sealed class FriezaBoss : CustomMonsterModel
                     await CreatureCmd.Damage(
                         new ThrowingPlayerChoiceContext(),
                         target.Creature,
-                        22m,
+                        DeathSaucerDamage,
                         ValueProp.Move,
                         Creature);
                 }
@@ -845,7 +900,7 @@ public sealed class FriezaBoss : CustomMonsterModel
     {
         FriezaBossVisuals.PlayHeavyWindup(Creature, motion: FriezaHeavyMotion.Dash);
         await Attack(
-            34,
+            GoldenHeavyDamage,
             hitFx: "vfx/vfx_heavy_blunt",
             fallbackSfx: null,
             hitVfxAtBase: true);
@@ -896,7 +951,7 @@ public sealed class FriezaBoss : CustomMonsterModel
         }
 
         await Attack(
-            40,
+            BlackFlashDamage,
             hitFx: "vfx/vfx_heavy_blunt",
             fallbackSfx: null);
         FriezaBossVisuals.PlayHitStop(strongest: true);
@@ -912,7 +967,7 @@ public sealed class FriezaBoss : CustomMonsterModel
             hits: 4,
             size: 1.15f,
             arcHeight: 115f);
-        await Attack(10, 4, "vfx/vfx_attack_blunt");
+        await Attack(BlackBurstDamage, 4, "vfx/vfx_attack_blunt");
         FinishBlackNormalAction();
     }
 
@@ -924,7 +979,7 @@ public sealed class FriezaBoss : CustomMonsterModel
             new Color(0.65f, 0.08f, 0.12f, 0.9f),
             1.25f);
         await Attack(
-            34,
+            EmperorShockwaveDamage,
             hitFx: "vfx/vfx_heavy_blunt",
             fallbackSfx: null,
             hitVfxAtBase: true);
@@ -942,7 +997,7 @@ public sealed class FriezaBoss : CustomMonsterModel
             PhaseBeamColor,
             thickness: 0.31f,
             dark: PhaseBeamIsDark);
-        await Attack(40, hitFx: "vfx/vfx_starry_impact");
+        await Attack(FinalBeamDamage, hitFx: "vfx/vfx_starry_impact");
         foreach (Player player in CombatState.Players.Where(static player => player.Creature.IsAlive))
         {
             for (int i = 0; i < 2; i++)
@@ -957,7 +1012,7 @@ public sealed class FriezaBoss : CustomMonsterModel
     private async Task SupernovaStart(IReadOnlyList<Creature> _)
     {
         const int initialChargeTurns = 2;
-        await CreatureCmd.GainBlock(Creature, 35m, ValueProp.Move, null);
+        await CreatureCmd.GainBlock(Creature, 30m, ValueProp.Move, null);
         FriezaVfxKit.PlayBolts(
             Creature,
             LivingPlayerCreatures(),
@@ -965,7 +1020,7 @@ public sealed class FriezaBoss : CustomMonsterModel
             hits: 1,
             size: 1.2f,
             arcHeight: 135f);
-        await Attack(15, hitFx: "vfx/vfx_attack_blunt");
+        await Attack(SupernovaDamage, hitFx: "vfx/vfx_attack_blunt");
         int remainingChargeTurns = initialChargeTurns - 1;
         var power = (FriezaSupernovaChargePower)ModelDb.Power<FriezaSupernovaChargePower>().ToMutable();
         await KakarotPowerCmd.Apply(power, Creature, 1m, Creature, null);
@@ -986,7 +1041,7 @@ public sealed class FriezaBoss : CustomMonsterModel
         // 第二回合的球更大更亮，读作「快满了」。
         FriezaBossVisuals.PlayPose(Creature, FriezaPose.Cast, 1.4f);
         FriezaSupernovaVfx.PlayCharge(Creature, level: 2);
-        await Attack(15, hitFx: "vfx/vfx_attack_blunt");
+        await Attack(SupernovaDamage, hitFx: "vfx/vfx_attack_blunt");
         FriezaSupernovaChargePower? power = GetSupernovaPower();
         if (power != null)
         {

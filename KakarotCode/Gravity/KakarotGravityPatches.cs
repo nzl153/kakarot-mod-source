@@ -119,8 +119,17 @@ public static class KakarotGravityTrainingClickPatch
     {
         if (__instance is not NRelicInventoryHolder holder
             || inputEvent is not InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true }
-            || holder.Relic?.Model is not KakarotGravityWeights relic
-            || !LocalContext.IsMe(relic.Owner) || !relic.IsActive
+            || holder.Relic?.Model is not KakarotGravityWeights relic)
+        {
+            return;
+        }
+
+        TryActivate(relic);
+    }
+
+    internal static void TryActivate(KakarotGravityWeights relic)
+    {
+        if (!LocalContext.IsMe(relic.Owner) || !relic.IsActive
             || !CombatManager.Instance.IsInProgress || relic.UsedWeightsThisCombat || relic.RequestPending)
         {
             return;

@@ -2,7 +2,9 @@ using System.Linq;
 using Godot;
 using HarmonyLib;
 using KakarotMod.KakarotCode.Characters.Fx;
+using KakarotMod.KakarotCode.Config;
 using KakarotMod.KakarotCode.Encounters;
+using KakarotMod.KakarotCode.Helpers;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Localization;
@@ -34,12 +36,26 @@ public static class KakarotScouter
     {
         room = state.RunState.CurrentRoom as CombatRoom;
         return room != null
+            && !KakarotModConfig.DisableScouter
             && room.RoomType is RoomType.Elite or RoomType.Boss
             && state.Players.Any(p => LocalContext.IsMe(p) && p.Character is Kakarot);
     }
 
     private static void OnCombatBegan(CombatState state)
     {
+        // 弗利萨登场台词：谁打都播，跟探测器读数一起开始。
+        if (!KakarotModConfig.DisableEnemyLines && state.RunState.CurrentRoom is CombatRoom { Encounter: FriezaBossEncounter } && Engine.GetMainLoop() is SceneTree t)
+        {
+            t.CreateTimer(DelaySeconds).Timeout += () =>
+            {
+                KakarotAudio.PlaySfx("voice/voice_frieza_power_level.ogg");
+                KakarotLineCaption.Show(
+                    new LocString("gameplay_ui", "KAKAROTMOD-FRIEZA_INTRO_NAME").GetRawText(),
+                    new LocString("gameplay_ui", "KAKAROTMOD-FRIEZA_INTRO_LINE").GetRawText(),
+                    new Color(0.85f, 0.62f, 1f), 3.6f, LocManager.Instance?.Language ?? "eng");
+            };
+        }
+
         if (!ShouldScan(state, out var room) || Engine.GetMainLoop() is not SceneTree tree)
         {
             return;

@@ -1,5 +1,7 @@
 using System;
 using Godot;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Nodes.Screens.Overlays;
 
 namespace KakarotMod.KakarotCode.Characters.Fx;
 
@@ -26,6 +28,7 @@ public sealed partial class KakarotPowerFx : Node2D
     private float _time;
     private float _poll;
     private bool _leaving;
+    private bool _combatSeen;
     private bool _placed;
 
     // 同一种特效只挂一份；已经有了就什么都不做。head 只有怒筋要用（头顶的世界坐标）。
@@ -76,7 +79,14 @@ public sealed partial class KakarotPowerFx : Node2D
         var dt = (float)delta;
         _time += dt;
         _poll -= dt;
-        if (!_leaving && _poll <= 0f)
+        // 战斗结束、奖励 / 选牌界面盖上来就走，别挂在界面上面。
+        var inCombat = CombatManager.Instance.IsInProgress;
+        _combatSeen |= inCombat;
+        if (!_leaving && _combatSeen && !inCombat && NOverlayStack.Instance?.Peek() != null)
+        {
+            Leave(0.15f);
+        }
+        else if (!_leaving && _poll <= 0f)
         {
             _poll = PollSeconds;
             if (!_active())
@@ -99,13 +109,13 @@ public sealed partial class KakarotPowerFx : Node2D
         }
     }
 
-    private void Leave()
+    private void Leave(float seconds = 0.35f)
     {
         _leaving = true;
         // 让出名字，淡出途中能力又上来时可以马上挂一份新的。
         Name = Name + "_Leaving";
         var tw = CreateTween();
-        tw.TweenProperty(this, "modulate:a", 0f, 0.35f);
+        tw.TweenProperty(this, "modulate:a", 0f, seconds);
         tw.TweenCallback(Callable.From(QueueFree));
     }
 

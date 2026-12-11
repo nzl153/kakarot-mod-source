@@ -646,7 +646,7 @@ internal static partial class FriezaBossVisuals
         string path = sprite.Texture!.ResourcePath;
         Vector2 local = path switch
         {
-            // 动作图锚点：按 GPT 报的指尖/掌心/拳头比例换算成贴图中心坐标。
+            // 动作图锚点：按指尖/掌心/拳头在原图里的比例换算成贴图中心坐标。
             _ when path.EndsWith("_beam.png") => new Vector2(-489f, -377f),
             _ when path.EndsWith("_cast.png") => new Vector2(-174f, -623f),
             _ when path.EndsWith("_strike.png") => new Vector2(-462f, -43f),

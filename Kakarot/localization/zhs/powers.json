@@ -165,11 +165,11 @@
   "KAKAROTMOD-FRIEZA_GOLDEN_STAMINA_POWER.description": "黄金形态会带来4点额外力量，但弗利萨每行动一次就会失去其中1点。撑过最初的猛攻，他会越来越弱。生命值降至上限的20%时，他会变身为黑金弗利萨。",
   "KAKAROTMOD-FRIEZA_GOLDEN_STAMINA_POWER.smartDescription": "黄金形态还剩{Amount}点额外力量。弗利萨下次行动后会再失去1点。生命值降至上限的20%时会变身为黑金弗利萨。",
   "KAKAROTMOD-FRIEZA_DEATH_SAUCER_POWER.title": "死亡飞盘",
-  "KAKAROTMOD-FRIEZA_DEATH_SAUCER_POWER.description": "死亡飞盘已经锁定目标。它返回前，靠卡牌伤害打到要求便能反弹，令弗利萨受到50点伤害；否则目标会受到22点伤害两次。",
-  "KAKAROTMOD-FRIEZA_DEATH_SAUCER_POWER.smartDescription": "反弹进度：{Damage}/{Threshold}。达标后弗利萨受到50点伤害；未达标则被锁定者受到22点伤害两次。",
+  "KAKAROTMOD-FRIEZA_DEATH_SAUCER_POWER.description": "死亡飞盘已经锁定目标。它返回前，靠卡牌伤害打到要求便能反弹，令弗利萨受到50点伤害；否则目标会受到{SaucerDamage}点伤害两次。",
+  "KAKAROTMOD-FRIEZA_DEATH_SAUCER_POWER.smartDescription": "反弹进度：{Damage}/{Threshold}。达标后弗利萨受到50点伤害；未达标则被锁定者受到{SaucerDamage}点伤害两次。",
   "KAKAROTMOD-FRIEZA_SUPERNOVA_CHARGE_POWER.title": "超新星蓄力",
-  "KAKAROTMOD-FRIEZA_SUPERNOVA_CHARGE_POWER.description": "弗利萨正在制造超新星。蓄力结束前，用卡牌造成足够的实际掉血即可打断（被格挡吸收的不算）；否则每名玩家各受到70点无视格挡的伤害，每人的弃牌堆再加入2张气泄。",
-  "KAKAROTMOD-FRIEZA_SUPERNOVA_CHARGE_POWER.smartDescription": "还剩{Turns}次蓄力，打断进度：{Damage}/{Threshold}（只计卡牌造成的实际掉血）。未能打断时，每名玩家各受到70点无视格挡的伤害并各获得2张气泄。",
+  "KAKAROTMOD-FRIEZA_SUPERNOVA_CHARGE_POWER.description": "弗利萨正在制造超新星。蓄力结束前，用卡牌造成足够的实际掉血即可打断（被格挡吸收的不算）；否则每名玩家各受到60点无视格挡的伤害，每人的弃牌堆再加入2张气泄。",
+  "KAKAROTMOD-FRIEZA_SUPERNOVA_CHARGE_POWER.smartDescription": "还剩{Turns}次蓄力，打断进度：{Damage}/{Threshold}（只计卡牌造成的实际掉血）。未能打断时，每名玩家各受到60点无视格挡的伤害并各获得2张气泄。",
   "KAKAROTMOD-FRIEZA_BLACK_PRESSURE_POWER.title": "黑金威压",
   "KAKAROTMOD-FRIEZA_BLACK_PRESSURE_POWER.description": "每回合前3张非基础牌可以正常打出；从第4张开始，这些牌结算后都会被消耗。基础牌不计入张数。你的每个回合开始时，获得1层[gold]虚弱[/gold]和1层[gold]易伤[/gold]。",
   "KAKAROTMOD-FRIEZA_BLACK_PRESSURE_POWER.smartDescription": "本回合已打出{Played}张非基础牌。前{SafeCards}张安全，从第4张开始会在结算后被消耗。",
@@ -184,5 +184,5 @@
   "KAKAROTMOD-FRIEZA_GINYU_BODY_CHANGE_POWER.smartDescription": "基纽下次发号令时，如果巴特与吉斯还活着，会和他们交换当前生命值。只会发生一次。",
   "KAKAROTMOD-FRIEZA_JEICE_COMBO_POWER.title": "红蓝连携",
   "KAKAROTMOD-FRIEZA_JEICE_COMBO_POWER.description": "吉斯的粉碎球只要有伤害打穿[gold]格挡[/gold]，巴特就会接上全力的紫色彗星；被完全挡住时，彗星会弱很多。",
-  "KAKAROTMOD-FRIEZA_JEICE_COMBO_POWER.smartDescription": "挡住粉碎球的全部伤害，巴特的紫色彗星会从4×3降为3×2。"
+  "KAKAROTMOD-FRIEZA_JEICE_COMBO_POWER.smartDescription": "挡住粉碎球的全部伤害，巴特的紫色彗星会从{CometDamage}×3降为{CometWeakDamage}×2。"
 }

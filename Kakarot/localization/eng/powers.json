@@ -165,11 +165,11 @@
   "KAKAROTMOD-FRIEZA_GOLDEN_STAMINA_POWER.description": "Golden Frieza begins with 4 bonus Strength, then loses 1 after each of his actions. Survive the opening assault and he will steadily weaken. At 20% of his maximum HP he transforms into Black Frieza.",
   "KAKAROTMOD-FRIEZA_GOLDEN_STAMINA_POWER.smartDescription": "{Amount} bonus Strength remains. Frieza will lose 1 after his next action. He transforms into Black Frieza at 20% of his maximum HP.",
   "KAKAROTMOD-FRIEZA_DEATH_SAUCER_POWER.title": "Death Saucer",
-  "KAKAROTMOD-FRIEZA_DEATH_SAUCER_POWER.description": "The saucer has locked onto a target. Deal enough card damage before it returns to reflect it for 50 damage to Frieza. Fail, and the target takes 22 damage twice.",
-  "KAKAROTMOD-FRIEZA_DEATH_SAUCER_POWER.smartDescription": "Reflect progress: {Damage}/{Threshold}. Success deals 50 damage to Frieza; failure deals 22 damage twice to the target.",
+  "KAKAROTMOD-FRIEZA_DEATH_SAUCER_POWER.description": "The saucer has locked onto a target. Deal enough card damage before it returns to reflect it for 50 damage to Frieza. Fail, and the target takes {SaucerDamage} damage twice.",
+  "KAKAROTMOD-FRIEZA_DEATH_SAUCER_POWER.smartDescription": "Reflect progress: {Damage}/{Threshold}. Success deals 50 damage to Frieza; failure deals {SaucerDamage} damage twice to the target.",
   "KAKAROTMOD-FRIEZA_SUPERNOVA_CHARGE_POWER.title": "Supernova Charge",
-  "KAKAROTMOD-FRIEZA_SUPERNOVA_CHARGE_POWER.description": "Frieza is forming a Supernova. Deal enough unblocked card damage before the charge ends to interrupt it (damage absorbed by Block does not count). Otherwise, each player takes 70 damage that ignores Block and each player gains 2 Ki Leaks in their discard pile.",
-  "KAKAROTMOD-FRIEZA_SUPERNOVA_CHARGE_POWER.smartDescription": "{Turns} charge {Turns:plural:action remains|actions remain}. Interrupt progress: {Damage}/{Threshold} (only unblocked card damage counts). Failure deals 70 damage that ignores Block to each player and gives each player 2 Ki Leaks.",
+  "KAKAROTMOD-FRIEZA_SUPERNOVA_CHARGE_POWER.description": "Frieza is forming a Supernova. Deal enough unblocked card damage before the charge ends to interrupt it (damage absorbed by Block does not count). Otherwise, each player takes 60 damage that ignores Block and each player gains 2 Ki Leaks in their discard pile.",
+  "KAKAROTMOD-FRIEZA_SUPERNOVA_CHARGE_POWER.smartDescription": "{Turns} charge {Turns:plural:action remains|actions remain}. Interrupt progress: {Damage}/{Threshold} (only unblocked card damage counts). Failure deals 60 damage that ignores Block to each player and gives each player 2 Ki Leaks.",
   "KAKAROTMOD-FRIEZA_BLACK_PRESSURE_POWER.title": "Black Frieza's Pressure",
   "KAKAROTMOD-FRIEZA_BLACK_PRESSURE_POWER.description": "The first 3 non-Basic cards you play each turn are safe. Starting with the fourth, each one Exhausts after resolving. Basic cards do not count. At the start of each of your turns, gain 1 [gold]Weak[/gold] and 1 [gold]Vulnerable[/gold].",
   "KAKAROTMOD-FRIEZA_BLACK_PRESSURE_POWER.smartDescription": "{Played} non-Basic {Played:plural:card|cards} played this turn. The first {SafeCards} are safe; the fourth and later Exhaust after resolving.",
@@ -184,5 +184,5 @@
   "KAKAROTMOD-FRIEZA_GINYU_BODY_CHANGE_POWER.smartDescription": "Next time Ginyu gives an order, if Burter & Jeice are alive, he swaps current HP with them. Happens only once.",
   "KAKAROTMOD-FRIEZA_JEICE_COMBO_POWER.title": "Red-Blue Combo",
   "KAKAROTMOD-FRIEZA_JEICE_COMBO_POWER.description": "If any damage from Jeice's Crusher Ball gets through your [gold]Block[/gold], Burter follows up with a full Purple Comet. If it is fully blocked, the comet is much weaker.",
-  "KAKAROTMOD-FRIEZA_JEICE_COMBO_POWER.smartDescription": "Fully block the Crusher Ball to weaken Burter's Purple Comet from 4×3 to 3×2."
+  "KAKAROTMOD-FRIEZA_JEICE_COMBO_POWER.smartDescription": "Fully block the Crusher Ball to weaken Burter's Purple Comet from {CometDamage}×3 to {CometWeakDamage}×2."
 }

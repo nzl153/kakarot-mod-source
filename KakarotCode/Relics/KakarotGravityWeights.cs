@@ -119,6 +119,17 @@ public sealed class KakarotGravityWeights : KakarotRelic
         }
     }
 
+    // 每回合首张攻击牌加怒气（12-10 从每场一次改为每回合，百倍重力太难）。
+    public override Task AfterPlayerTurnStartEarly(PlayerChoiceContext choiceContext, Player player)
+    {
+        if (player == Owner)
+        {
+            FirstAttackPlayed = false;
+        }
+
+        return Task.CompletedTask;
+    }
+
     public override async Task AfterCardPlayed(PlayerChoiceContext context, CardPlay cardPlay)
     {
         if (!IsTrainingCombat || FirstAttackPlayed

@@ -6,6 +6,7 @@ using KakarotMod.Kakarot.Scenes.CharSelect;
 using KakarotMod.KakarotCode.Characters.Fx;
 using KakarotMod.KakarotCode.Config;
 using KakarotMod.KakarotCode.Extensions;
+using MegaCrit.Sts2.Core.ControllerInput;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Multiplayer.Game;
 using MegaCrit.Sts2.Core.Multiplayer.Game.Lobby;
@@ -22,6 +23,7 @@ namespace KakarotMod.KakarotCode.Gravity;
 public static class KakarotGravityCharacterSelectPatch
 {
     private const string PanelName = "KakarotGravityPanel";
+    private const string ArrowKey = "kakarot_gravity_arrow";
     private const string UnavailableKey = "kakarot_gravity_panel_unavailable";
     private const string BgHomeKey = "kakarot_gravity_bg_home";
     private const string LockedColor = "#948c78";
@@ -30,11 +32,13 @@ public static class KakarotGravityCharacterSelectPatch
     {
         yield return AccessTools.Method(typeof(NCharacterSelectScreen), nameof(NCharacterSelectScreen._Ready));
         yield return AccessTools.Method(typeof(NCharacterSelectScreen), nameof(NCharacterSelectScreen.SelectCharacter));
+        yield return AccessTools.Method(typeof(NCharacterSelectScreen), nameof(NCharacterSelectScreen.OnSubmenuOpened));
         yield return AccessTools.Method(typeof(NCharacterSelectScreen), "AfterInitialized");
     }
 
     private static NCharacterSelectScreen _screen;
 
+    [HarmonyPriority(Priority.Last)]
     public static void Postfix(NCharacterSelectScreen __instance)
     {
         _screen = __instance;
@@ -55,6 +59,7 @@ public static class KakarotGravityCharacterSelectPatch
             && __instance.Lobby.LocalPlayer.character is KakarotCharacter;
         if (panel.Visible)
         {
+            BindArrowFocus(__instance, panel.GetNode<KakarotGravityConsole>("KakarotGravityConsole"));
             Refresh(panel, false);
         }
     }
@@ -118,6 +123,8 @@ public static class KakarotGravityCharacterSelectPatch
         image.Material = (Material)image.Material.Duplicate();
         var button = arrow.GetNode<NButton>(buttonName);
         button.Visible = true;
+        button.FocusMode = Control.FocusModeEnum.All;
+        button.SetMeta(ArrowKey, true);
         button.Connect(NClickableControl.SignalName.Released, Callable.From<NButton>(_ =>
         {
             KakarotModConfig.GravityTraining = (KakarotGravityLevel)(((int)KakarotModConfig.GravityTraining + step + 4) % 4);
@@ -125,6 +132,38 @@ public static class KakarotGravityCharacterSelectPatch
             Refresh(panel, true);
         }));
         return arrow;
+    }
+
+    private static void BindArrowFocus(NCharacterSelectScreen screen, KakarotGravityConsole console)
+    {
+        var character = screen.GetNode("CharSelectButtons/ButtonContainer").GetChildren()
+            .OfType<NCharacterSelectButton>().FirstOrDefault(button => button.Character is KakarotCharacter);
+        if (character == null)
+        {
+            return;
+        }
+
+        var left = console.LeftSlot.GetChild<Control>(0).GetNode<NButton>("LeftArrow");
+        var right = console.RightSlot.GetChild<Control>(0).GetNode<NButton>("RightArrow");
+        character.FocusNeighborBottom = left.GetPath();
+        left.FocusNeighborTop = right.FocusNeighborTop = character.GetPath();
+        left.FocusNeighborBottom = left.GetPath();
+        right.FocusNeighborBottom = right.GetPath();
+        left.FocusNeighborLeft = left.FocusNeighborRight = right.GetPath();
+        right.FocusNeighborLeft = right.FocusNeighborRight = left.GetPath();
+    }
+
+    [HarmonyPatch(typeof(NClickableControl), nameof(NClickableControl._GuiInput))]
+    private static class ArrowInputPatch
+    {
+        private static void Postfix(NClickableControl __instance, InputEvent inputEvent)
+        {
+            if ((inputEvent.IsActionPressed(MegaInput.select) || inputEvent.IsActionReleased(MegaInput.select))
+                && __instance.HasMeta(ArrowKey) && __instance.HasFocus())
+            {
+                __instance.AcceptEvent();
+            }
+        }
     }
 
     // 加重档位时选人背景跟着往下一沉、抖两下。

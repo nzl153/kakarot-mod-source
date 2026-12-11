@@ -10,9 +10,11 @@ using MegaCrit.Sts2.Core.Audio;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Commands.Builders;
+using MegaCrit.Sts2.Core.Entities.Ascension;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.MonsterMoves.Intents;
@@ -106,18 +108,24 @@ public abstract class FriezaMinionBase : CustomMonsterModel
 public sealed class FriezaGuldo : FriezaMinionBase
 {
     private const string VisualPath = "res://Kakarot/Scenes/Frieza/GuldoVisual.tscn";
+    private const int GuldoHp = 38;
+    private const int GuldoHpAscension = 40;
+    private const int GuldoPsychicStrike = 7;
+    private const int GuldoPsychicStrikeAscension = 8;
 
     public override string CustomVisualPath => VisualPath;
     protected override string VisualsPath => VisualPath;
-    public override int MinInitialHp => 38;
-    public override int MaxInitialHp => 38;
+    public override int MinInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, GuldoHpAscension, GuldoHp);
+    public override int MaxInitialHp => MinInitialHp;
+
+    private static int PsychicStrikeDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, GuldoPsychicStrikeAscension, GuldoPsychicStrike);
 
     // 时间停止 → 念力打击 → 念力打击。
     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
     {
         var bind = new MoveState("TIME_BIND", TimeBind, new DebuffIntent());
-        var strike = new MoveState("PSYCHIC_STRIKE", PsychicStrike, new SingleAttackIntent(5));
-        var strikeAgain = new MoveState("PSYCHIC_STRIKE_AGAIN", PsychicStrike, new SingleAttackIntent(5));
+        var strike = new MoveState("PSYCHIC_STRIKE", PsychicStrike, new SingleAttackIntent(PsychicStrikeDamage));
+        var strikeAgain = new MoveState("PSYCHIC_STRIKE_AGAIN", PsychicStrike, new SingleAttackIntent(PsychicStrikeDamage));
         bind.FollowUpState = strike;
         strike.FollowUpState = strikeAgain;
         strikeAgain.FollowUpState = bind;
@@ -140,29 +148,41 @@ public sealed class FriezaGuldo : FriezaMinionBase
             LivingPlayerCreatures(),
             new Color(0.1f, 1.25f, 0.78f, 0.9f),
             1.15f, style: "psychic");
-        await Attack(5, hitFx: "vfx/vfx_attack_lightning");
+        await Attack(PsychicStrikeDamage, hitFx: "vfx/vfx_attack_lightning");
     }
 }
 
 public sealed class FriezaRecoome : FriezaMinionBase
 {
     private const string VisualPath = "res://Kakarot/Scenes/Frieza/RecoomeVisual.tscn";
+    private const int RecoomeHp = 65;
+    private const int RecoomeHpAscension = 69;
     private const int ChargeBlock = 8;
+    private const int RecoomeBomberDamage = 10;
+    private const int RecoomeBomberDamageAscension = 12;
+    private const int RecoomeHeavyDamage = 24;
+    private const int RecoomeHeavyDamageAscension = 28;
+    private const int RecoomeHeavyBrokenDamage = 10;
+    private const int RecoomeHeavyBrokenDamageAscension = 12;
 
     private MoveState? _heavyBroken;
 
     public override string CustomVisualPath => VisualPath;
     protected override string VisualsPath => VisualPath;
-    public override int MinInitialHp => 65;
-    public override int MaxInitialHp => 65;
+    public override int MinInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, RecoomeHpAscension, RecoomeHp);
+    public override int MaxInitialHp => MinInitialHp;
+
+    private static int BomberDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, RecoomeBomberDamageAscension, RecoomeBomberDamage);
+    public static int HeavyDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, RecoomeHeavyDamageAscension, RecoomeHeavyDamage);
+    public static int HeavyBrokenDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, RecoomeHeavyBrokenDamageAscension, RecoomeHeavyBrokenDamage);
 
     // 轰击 → 蓄力（得格挡）→ 重击。蓄力的格挡被打破，重击就泄了劲。
     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
     {
-        var bomber = new MoveState("RECOOME_BOMBER", RecoomeBomber, new SingleAttackIntent(8));
+        var bomber = new MoveState("RECOOME_BOMBER", RecoomeBomber, new SingleAttackIntent(BomberDamage));
         var charge = new MoveState("RECOOME_CHARGE", RecoomeCharge, new DefendIntent(), new BuffIntent());
-        var heavy = new MoveState("RECOOME_HEAVY", RecoomeHeavy, new SingleAttackIntent(20));
-        _heavyBroken = new MoveState("RECOOME_HEAVY_BROKEN", RecoomeHeavyBroken, new SingleAttackIntent(8));
+        var heavy = new MoveState("RECOOME_HEAVY", RecoomeHeavy, new SingleAttackIntent(HeavyDamage));
+        _heavyBroken = new MoveState("RECOOME_HEAVY_BROKEN", RecoomeHeavyBroken, new SingleAttackIntent(HeavyBrokenDamage));
         bomber.FollowUpState = charge;
         charge.FollowUpState = heavy;
         heavy.FollowUpState = bomber;
@@ -206,7 +226,7 @@ public sealed class FriezaRecoome : FriezaMinionBase
             new Color(1.5f, 1.05f, 0.25f, 1f),
             sizeMultiplier: 1.1f,
             arcHeight: 70f);
-        await Attack(8);
+        await Attack(BomberDamage);
     }
 
     private async Task RecoomeHeavy(IReadOnlyList<Creature> _)
@@ -220,7 +240,7 @@ public sealed class FriezaRecoome : FriezaMinionBase
             new Color(1.5f, 0.4f, 0.08f, 0.9f),
             1.35f, style: "heavy");
         await Attack(
-            20,
+            HeavyDamage,
             hitFx: "vfx/vfx_heavy_blunt",
             fallbackSfx: null,
             hitVfxAtBase: true);
@@ -230,18 +250,24 @@ public sealed class FriezaRecoome : FriezaMinionBase
     {
         FriezaBossVisuals.PlayPose(Creature, FriezaPose.Attack, 0.5f);
         FriezaBossVisuals.PlayDash(Creature, new Color(0.8f, 0.7f, 0.6f), 0.15f, 320f);
-        await Attack(8);
+        await Attack(HeavyBrokenDamage);
     }
 }
 
 public sealed class FriezaCaptainGinyu : FriezaMinionBase
 {
     private const string VisualPath = "res://Kakarot/Scenes/Frieza/CaptainGinyuVisual.tscn";
+    private const int GinyuHp = 80;
+    private const int GinyuHpAscension = 85;
+    private const int GinyuComboDamage = 8;
+    private const int GinyuComboDamageAscension = 9;
 
     public override string CustomVisualPath => VisualPath;
     protected override string VisualsPath => VisualPath;
-    public override int MinInitialHp => 80;
-    public override int MaxInitialHp => 80;
+    public override int MinInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, GinyuHpAscension, GinyuHp);
+    public override int MaxInitialHp => MinInitialHp;
+
+    private static int ComboDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, GinyuComboDamageAscension, GinyuComboDamage);
 
     public override async Task AfterAddedToRoom()
     {
@@ -252,7 +278,7 @@ public sealed class FriezaCaptainGinyu : FriezaMinionBase
     // 登场 → 连击 → 号令（第一次且巴特与吉斯还活着时改为换身）→ 连击……
     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
     {
-        var combo = new MoveState("GINYU_COMBO", GinyuCombo, new MultiAttackIntent(6, 2));
+        var combo = new MoveState("GINYU_COMBO", GinyuCombo, new MultiAttackIntent(ComboDamage, 2));
         var bodyChange = new MoveState("BODY_CHANGE", BodyChange, new BuffIntent());
         var command = new MoveState("FIGHTING_COMMAND", FightingCommand, new DefendIntent());
         var order = new ConditionalBranchState("GINYU_ORDER");
@@ -296,20 +322,32 @@ public sealed class FriezaCaptainGinyu : FriezaMinionBase
         FriezaBossVisuals.PlayDash(Creature, new Color(0.75f, 0.4f, 1f), 0.3f);
         FriezaBossVisuals.PlayTargetPulse(LivingPlayerCreatures(),
             new Color(0.70f, 0.30f, 0.95f), 0.95f, style: "combo");
-        await Attack(6, 2, "vfx/vfx_attack_blunt");
+        await Attack(ComboDamage, 2, "vfx/vfx_attack_blunt");
     }
 }
 
 public sealed class FriezaBurterJeice : FriezaMinionBase
 {
     private const string VisualPath = "res://Kakarot/Scenes/Frieza/BurterJeiceVisual.tscn";
+    private const int BurterJeiceHp = 80;
+    private const int BurterJeiceHpAscension = 85;
+    private const int JeiceCrusherDamage = 10;
+    private const int JeiceCrusherDamageAscension = 12;
+    private const int PurpleCometDamage = 5;
+    private const int PurpleCometDamageAscension = 6;
+    private const int PurpleCometWeakDamage = 4;
+    private const int PurpleCometWeakDamageAscension = 5;
 
     private bool _crusherLanded;
 
     public override string CustomVisualPath => VisualPath;
     protected override string VisualsPath => VisualPath;
-    public override int MinInitialHp => 80;
-    public override int MaxInitialHp => 80;
+    public override int MinInitialHp => AscensionHelper.GetValueIfAscension(AscensionLevel.ToughEnemies, BurterJeiceHpAscension, BurterJeiceHp);
+    public override int MaxInitialHp => MinInitialHp;
+
+    private static int CrusherBallDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, JeiceCrusherDamageAscension, JeiceCrusherDamage);
+    public static int CometDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, PurpleCometDamageAscension, PurpleCometDamage);
+    public static int CometWeakDamage => AscensionHelper.GetValueIfAscension(AscensionLevel.DeadlyEnemies, PurpleCometWeakDamageAscension, PurpleCometWeakDamage);
 
     private bool CrusherLanded
     {
@@ -330,9 +368,9 @@ public sealed class FriezaBurterJeice : FriezaMinionBase
     // 吉斯先扔粉碎球探路，打穿格挡巴特才全力接紫色彗星。
     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
     {
-        var crusherBall = new MoveState("CRUSHER_BALL", CrusherBall, new SingleAttackIntent(8));
-        var comet = new MoveState("PURPLE_COMET", PurpleComet, new MultiAttackIntent(4, 3));
-        var cometWeak = new MoveState("PURPLE_COMET_WEAK", PurpleCometWeak, new MultiAttackIntent(3, 2));
+        var crusherBall = new MoveState("CRUSHER_BALL", CrusherBall, new SingleAttackIntent(CrusherBallDamage));
+        var comet = new MoveState("PURPLE_COMET", PurpleComet, new MultiAttackIntent(CometDamage, 3));
+        var cometWeak = new MoveState("PURPLE_COMET_WEAK", PurpleCometWeak, new MultiAttackIntent(CometWeakDamage, 2));
         var followUp = new ConditionalBranchState("BURTER_FOLLOW_UP");
         followUp.AddState(comet, () => CrusherLanded);
         followUp.AddState(cometWeak, () => true);
@@ -352,14 +390,14 @@ public sealed class FriezaBurterJeice : FriezaMinionBase
             new Color(1.5f, 0.55f, 0.15f, 1f),
             sizeMultiplier: 1.45f,
             arcHeight: 118f);
-        AttackCommand command = await Attack(8, hitFx: "vfx/vfx_starry_impact");
+        AttackCommand command = await Attack(CrusherBallDamage, hitFx: "vfx/vfx_starry_impact");
         CrusherLanded = command.Results.SelectMany(static hits => hits).Any(static hit => hit.UnblockedDamage > 0);
         FriezaBossVisuals.PlayComboSignal(Creature, CrusherLanded);
     }
 
-    private Task PurpleComet(IReadOnlyList<Creature> _) => Comet(4, 3);
+    private Task PurpleComet(IReadOnlyList<Creature> _) => Comet(CometDamage, 3);
 
-    private Task PurpleCometWeak(IReadOnlyList<Creature> _) => Comet(3, 2);
+    private Task PurpleCometWeak(IReadOnlyList<Creature> _) => Comet(CometWeakDamage, 2);
 
     private async Task Comet(int damage, int hits)
     {

@@ -8,7 +8,6 @@ using MegaCrit.Sts2.Core.Runs;
 
 namespace KakarotMod.KakarotCode.Daima;
 
-// The relic bar has no click hook for relics, so right-clicks are caught on the holder's input.
 [HarmonyPatch(typeof(NClickableControl), nameof(NClickableControl._GuiInput))]
 public static class KakarotDaimaThirdEyeClickPatch
 {
@@ -16,8 +15,17 @@ public static class KakarotDaimaThirdEyeClickPatch
     {
         if (__instance is not NRelicInventoryHolder holder
             || inputEvent is not InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true }
-            || holder.Relic?.Model is not KakarotDaimaThirdEye relic
-            || !LocalContext.IsMe(relic.Owner)
+            || holder.Relic?.Model is not KakarotDaimaThirdEye relic)
+        {
+            return;
+        }
+
+        TryActivate(relic);
+    }
+
+    internal static void TryActivate(KakarotDaimaThirdEye relic)
+    {
+        if (!LocalContext.IsMe(relic.Owner)
             || !CombatManager.Instance.IsInProgress
             || relic.UsedThisCombat
             || relic.RequestPending)

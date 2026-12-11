@@ -165,11 +165,11 @@
   "KAKAROTMOD-FRIEZA_GOLDEN_STAMINA_POWER.description": "ゴールデン形態は筋力を4得るが、フリーザが行動するたびに1ずつ失われる。最初の猛攻を耐えれば、次第に弱くなる。最大HPの20%まで減ると、ブラックフリーザに変身する。",
   "KAKAROTMOD-FRIEZA_GOLDEN_STAMINA_POWER.smartDescription": "追加筋力は残り{Amount}。フリーザの次の行動後に1失う。最大HPの20%でブラックフリーザに変身する。",
   "KAKAROTMOD-FRIEZA_DEATH_SAUCER_POWER.title": "デスソーサー",
-  "KAKAROTMOD-FRIEZA_DEATH_SAUCER_POWER.description": "デスソーサーが標的を捉えた。戻る前にカードで必要なダメージを与えれば、反射してフリーザに50ダメージ。失敗すると標的が22ダメージを2回受ける。",
-  "KAKAROTMOD-FRIEZA_DEATH_SAUCER_POWER.smartDescription": "反射進行：{Damage}/{Threshold}。成功するとフリーザに50ダメージ、失敗すると標的に22ダメージを2回与える。",
+  "KAKAROTMOD-FRIEZA_DEATH_SAUCER_POWER.description": "デスソーサーが標的を捉えた。戻る前にカードで必要なダメージを与えれば、反射してフリーザに50ダメージ。失敗すると標的が{SaucerDamage}ダメージを2回受ける。",
+  "KAKAROTMOD-FRIEZA_DEATH_SAUCER_POWER.smartDescription": "反射進行：{Damage}/{Threshold}。成功するとフリーザに50ダメージ、失敗すると標的に{SaucerDamage}ダメージを2回与える。",
   "KAKAROTMOD-FRIEZA_SUPERNOVA_CHARGE_POWER.title": "スーパーノヴァ充填",
-  "KAKAROTMOD-FRIEZA_SUPERNOVA_CHARGE_POWER.description": "フリーザがスーパーノヴァを作っている。充填が終わる前に、カードでブロックされずに必要なダメージを与えれば中断できる（ブロックに吸収された分は数えない）。失敗すると全員がブロック無視の70ダメージを受け、各自の捨て札に気漏れが2枚加わる。",
-  "KAKAROTMOD-FRIEZA_SUPERNOVA_CHARGE_POWER.smartDescription": "残り充填行動：{Turns}。中断進行：{Damage}/{Threshold}（カードによるブロックされなかったダメージのみ）。失敗すると全員にブロック無視の70ダメージ、各自に気漏れ2枚。",
+  "KAKAROTMOD-FRIEZA_SUPERNOVA_CHARGE_POWER.description": "フリーザがスーパーノヴァを作っている。充填が終わる前に、カードでブロックされずに必要なダメージを与えれば中断できる（ブロックに吸収された分は数えない）。失敗すると全員がブロック無視の60ダメージを受け、各自の捨て札に気漏れが2枚加わる。",
+  "KAKAROTMOD-FRIEZA_SUPERNOVA_CHARGE_POWER.smartDescription": "残り充填行動：{Turns}。中断進行：{Damage}/{Threshold}（カードによるブロックされなかったダメージのみ）。失敗すると全員にブロック無視の60ダメージ、各自に気漏れ2枚。",
   "KAKAROTMOD-FRIEZA_BLACK_PRESSURE_POWER.title": "ブラックフリーザの威圧",
   "KAKAROTMOD-FRIEZA_BLACK_PRESSURE_POWER.description": "各ターン、基本でないカードの最初の3枚は安全。4枚目以降は解決後に廃棄される。基本カードは枚数に数えない。自分のターン開始時、[gold]脱力[/gold]1と[gold]弱体[/gold]1を得る。",
   "KAKAROTMOD-FRIEZA_BLACK_PRESSURE_POWER.smartDescription": "このターンに基本でないカードを{Played}枚使用。最初の{SafeCards}枚は安全で、4枚目以降は解決後に廃棄される。",
@@ -184,5 +184,5 @@
   "KAKAROTMOD-FRIEZA_GINYU_BODY_CHANGE_POWER.smartDescription": "ギニューが次に号令をかけるとき、バータ＆ジースが生きていれば現在HPを入れ替える。1回のみ。",
   "KAKAROTMOD-FRIEZA_JEICE_COMBO_POWER.title": "赤と青の連携",
   "KAKAROTMOD-FRIEZA_JEICE_COMBO_POWER.description": "ジースのクラッシャーボールのダメージが少しでも[gold]ブロック[/gold]を抜けると、バータが全力のパープルコメットで続く。完全に防がれるとコメットは大きく弱まる。",
-  "KAKAROTMOD-FRIEZA_JEICE_COMBO_POWER.smartDescription": "クラッシャーボールを完全に防ぐと、バータのパープルコメットが4×3から3×2に弱まる。"
+  "KAKAROTMOD-FRIEZA_JEICE_COMBO_POWER.smartDescription": "クラッシャーボールを完全に防ぐと、バータのパープルコメットが{CometDamage}×3から{CometWeakDamage}×2に弱まる。"
 }

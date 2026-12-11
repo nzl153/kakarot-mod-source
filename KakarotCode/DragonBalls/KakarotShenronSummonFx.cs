@@ -1,27 +1,29 @@
 #nullable enable
 using Godot;
 using KakarotMod.KakarotCode.Helpers;
+using MegaCrit.Sts2.Core.ControllerInput;
+using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
+using MegaCrit.Sts2.Core.Nodes.Screens.ScreenContext;
 
 namespace KakarotMod.KakarotCode.DragonBalls;
 
 // 召唤神龙的全屏演出：一张盖住战斗房间的全屏矩形，画面全在 kakarot_shenron_summon.gdshader 里。
 // 纯表现，不碰玩法状态；挂在战斗房间下面，所以愿望菜单（在全局界面层）会盖在它上面。
-internal sealed class KakarotShenronSummonFx
+internal sealed partial class KakarotShenronSummonFx : ColorRect
 {
     private const float IntroSeconds = 2.9f;
     private const float OutroSeconds = 0.9f;
     private const string AudioDir = "sfx/shenron/";
 
-    private readonly ColorRect _rect;
-    private readonly ShaderMaterial _material;
+    private ShaderMaterial _material = null!;
     private readonly TaskCompletionSource _introDone = new();
-    private Tween _clock;
+    private Tween _clock = null!;
     private float _time;
 
     public Task IntroDone => _introDone.Task;
 
-    private KakarotShenronSummonFx(NCombatRoom room, KakarotDragonBallSet set)
+    private void Initialize(NCombatRoom room, KakarotDragonBallSet set)
     {
         string name = set switch
         {
@@ -44,13 +46,14 @@ internal sealed class KakarotShenronSummonFx
             _ => new Color(0.45f, 1f, 0.5f),
         });
 
-        _rect = new ColorRect { Name = "KakarotShenronSummonFx", Material = _material, MouseFilter = Control.MouseFilterEnum.Stop };
-        _rect.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-        _rect.GuiInput += OnInput;
-        room.AddChild(_rect);
+        Name = "KakarotShenronSummonFx";
+        Material = _material;
+        MouseFilter = MouseFilterEnum.Stop;
+        SetAnchorsPreset(LayoutPreset.FullRect);
+        room.AddChild(this);
 
         _clock = StartClock(0f);
-        After(IntroSeconds, () => _introDone.TrySetResult());
+        After(IntroSeconds, CompleteIntro);
 
         KakarotAudio.PlaySfx(AudioDir + "sfx_rain.ogg", -6f);
         After(0.55f, () => KakarotAudio.PlaySfx(AudioDir + "sfx_thunder.ogg"));
@@ -61,12 +64,19 @@ internal sealed class KakarotShenronSummonFx
     public static KakarotShenronSummonFx? Start(KakarotDragonBallSet set)
     {
         var room = NCombatRoom.Instance;
-        return room == null ? null : new KakarotShenronSummonFx(room, set);
+        if (room == null)
+        {
+            return null;
+        }
+
+        var fx = new KakarotShenronSummonFx();
+        fx.Initialize(room, set);
+        return fx;
     }
 
     private Tween StartClock(float from)
     {
-        var tween = _rect.CreateTween();
+        var tween = CreateTween();
         tween.TweenMethod(Callable.From<float>(value =>
         {
             _time = value;
@@ -77,36 +87,55 @@ internal sealed class KakarotShenronSummonFx
 
     private void After(float seconds, Action action)
     {
-        var tween = _rect.CreateTween();
+        var tween = CreateTween();
         tween.TweenInterval(seconds);
         tween.TweenCallback(Callable.From(action));
     }
 
-    // 点一下直接跳到神龙已经现身的画面。
-    private void OnInput(InputEvent input)
+    public override void _GuiInput(InputEvent input)
     {
-        if (input is not InputEventMouseButton { Pressed: true } || _introDone.Task.IsCompleted)
+        if (input is InputEventMouseButton { Pressed: true } && !_introDone.Task.IsCompleted)
         {
-            return;
+            SkipIntro();
         }
+    }
 
+    public override void _Input(InputEvent input)
+    {
+        if (input.IsActionPressed(MegaInput.select)
+            && NControllerManager.Instance?.InputType == InputType.Controller
+            && ActiveScreenContext.Instance.IsCurrent((NCombatRoom)GetParent()))
+        {
+            GetViewport().SetInputAsHandled();
+            SkipIntro();
+        }
+    }
+
+    private void SkipIntro()
+    {
         _clock.Kill();
         _clock = StartClock(Math.Max(_time, 3.2f));
+        CompleteIntro();
+    }
+
+    private void CompleteIntro()
+    {
+        SetProcessInput(false);
         _introDone.TrySetResult();
     }
 
     public void Finish()
     {
-        if (!GodotObject.IsInstanceValid(_rect))
+        if (!IsInstanceValid(this))
         {
             return;
         }
 
-        _introDone.TrySetResult();
-        _rect.MouseFilter = Control.MouseFilterEnum.Ignore;
+        CompleteIntro();
+        MouseFilter = MouseFilterEnum.Ignore;
         KakarotAudio.PlaySfx(AudioDir + "sfx_shenron_fade.ogg");
-        var tween = _rect.CreateTween();
+        var tween = CreateTween();
         tween.TweenMethod(Callable.From<float>(value => _material.SetShaderParameter("out_s", value)), 0f, OutroSeconds, OutroSeconds);
-        tween.TweenCallback(Callable.From(_rect.QueueFree));
+        tween.TweenCallback(Callable.From(QueueFree));
     }
 }

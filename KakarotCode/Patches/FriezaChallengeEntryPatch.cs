@@ -40,7 +40,13 @@ public static class FriezaChallengeEntryPatch
             return true;
         }
 
-        RunState? runState = RunManager.Instance.DebugOnlyGetState();
+        // 本局走悟饭第四幕时弗利萨已在第四幕打过，建筑师房间不再拦截。
+        var runState = __instance.DebugOnlyGetState();
+        if (runState?.Acts.Any(static act => act.Id.Entry == "GOHANMOD-GOHAN_ACT_FOUR") == true)
+        {
+            return true;
+        }
+
         if (runState == null)
         {
             GD.Print("[Kakarot] FriezaGate: architect room reached -> SKIP(runState-null)");

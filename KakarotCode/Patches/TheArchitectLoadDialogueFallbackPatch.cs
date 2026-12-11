@@ -22,8 +22,17 @@ public static class TheArchitectLoadDialogueFallbackPatch
         if (owner == null)
             return;
 
+#if STS2_V115
+        // 0.115 起胜场按模式分开统计，照本体 TheArchitect.LoadDialogue 求和。
+        var stats = SaveManager.Instance.Progress.GetStatsForCharacter(owner.Character.Id);
+        int charVisits = stats == null ? 0
+            : stats.StandardStats.TotalWins + stats.BlitzStats.TotalWins + stats.DreadStats.TotalWins
+              + stats.StandardStatsMultiplayer.TotalWins + stats.BlitzStatsMultiplayer.TotalWins + stats.DreadStatsMultiplayer.TotalWins;
+        int wins = SaveManager.Instance.Progress.GetTotalNumberOfWins();
+#else
         int charVisits = SaveManager.Instance.Progress.GetStatsForCharacter(owner.Character.Id)?.TotalWins ?? 0;
         int wins = SaveManager.Instance.Progress.Wins;
+#endif
         AncientDialogueSet dialogueSet = traverse.Property<AncientDialogueSet>("DialogueSet").Value;
 
         ModelId ironcladId = ModelDb.Character<Ironclad>().Id;
