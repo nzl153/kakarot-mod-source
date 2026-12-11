@@ -42,6 +42,9 @@ public sealed class KakarotModConfig : SimpleModConfig
     [ConfigSection("GohanSection")]
     public static bool LinkGohanBossRush { get; set; } = true;
 
+    /// <summary>悟饭 mod 反射读取，决定卡卡罗特单人局里是否出现它的龙珠精英。</summary>
+    public static bool LinkGohanElites { get; set; } = true;
+
     /// <summary>纯表现，各端自己看自己的，联机也生效。</summary>
     [ConfigSection("PresentationSection")]
     public static bool DisableEnemyLines { get; set; }

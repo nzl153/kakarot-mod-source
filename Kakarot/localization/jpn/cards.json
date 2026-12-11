@@ -20,7 +20,7 @@
   "KAKAROTMOD-KAKAROT_DAIMA_TRANSFORM.title": "ダイマ変身",
   "KAKAROTMOD-KAKAROT_DAIMA_TRANSFORM.description": "1段階変身する：ちびっ子→超サイヤ人→超サイヤ人3→超サイヤ人4（ミニ）。プレイ後[gold]手札[/gold]に戻る。超サイヤ人4（ミニ）になると[gold]廃棄[/gold]される。",
   "KAKAROTMOD-KAKAROT_DAIMA_SS4_AWAKENING.title": "もう一つの贈り物",
-  "KAKAROTMOD-KAKAROT_DAIMA_SS4_AWAKENING.description": "界を破り、最後の力をその手に。超サイヤ人4（ミニ）の時のみプレイできる：[gold]ダイマ超サイヤ人4[/gold]に変身し、界破かめはめ波を[gold]手札[/gold]に加える。",
+  "KAKAROTMOD-KAKAROT_DAIMA_SS4_AWAKENING.description": "界を破り、最後の力をその手に。超サイヤ人4（ミニ）の時のみプレイできる：[gold]ダイマ・超サイヤ人4[/gold]に変身し、界破かめはめ波を[gold]手札[/gold]に加える。",
   "KAKAROTMOD-KAKAROT_DAIMA_BREAKTHROUGH_KAMEHAMEHA.title": "界破かめはめ波",
   "KAKAROTMOD-KAKAROT_DAIMA_BREAKTHROUGH_KAMEHAMEHA.description": "敵全体の[gold]ブロック[/gold]を打ち破り、敵全体に{Damage:diff()}ダメージを与える。",
   "KAKAROTMOD-KAKAROT_STRIKE.title": "ストライク",

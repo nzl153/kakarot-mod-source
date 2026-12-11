@@ -79,9 +79,12 @@ public sealed class KakarotGravityWeights : KakarotRelic
     public int HpBoost => Level switch { 1 => 25, 2 => 50, 3 => 80, _ => 0 };
     public int DamageBoost => Level switch { 1 => 10, 2 => 20, 3 => 30, _ => 0 };
 
-    // 弗利萨战：十倍、五十倍 +10% 生命和伤害，百倍 +20% 生命、+15% 伤害。
-    public int HpBoostIn(EncounterModel encounter) => encounter is FriezaBossEncounter ? (Level == 3 ? 20 : 10) : HpBoost;
-    private int DamageBoostIn(EncounterModel encounter) => encounter is FriezaBossEncounter ? (Level == 3 ? 15 : 10) : DamageBoost;
+    // 弗利萨和悟饭 mod 的精英、Boss：十倍、五十倍 +10% 生命和伤害，百倍 +20% 生命、+15% 伤害。
+    public int HpBoostIn(EncounterModel encounter) => IsSignatureFight(encounter) ? (Level == 3 ? 20 : 10) : HpBoost;
+    private int DamageBoostIn(EncounterModel encounter) => IsSignatureFight(encounter) ? (Level == 3 ? 15 : 10) : DamageBoost;
+
+    private static bool IsSignatureFight(EncounterModel encounter) =>
+        encounter is FriezaBossEncounter || encounter?.Id.Entry.StartsWith("GOHANMOD-", StringComparison.Ordinal) == true;
 
     public bool IsActive => Level is >= 1 and <= 3
         && Owner.RunState.Players.Count == 1

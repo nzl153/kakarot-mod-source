@@ -35,7 +35,7 @@ internal sealed partial class KakarotShenronSummonFx : ColorRect
         var dragon = GD.Load<Texture2D>($"res://Kakarot/Images/Cards/Big/kakarot_dragon_set_{name}.png");
         _material = new ShaderMaterial { Shader = GD.Load<Shader>("res://Kakarot/Shaders/kakarot_shenron_summon.gdshader") };
         _material.SetShaderParameter("dragon_tex", dragon);
-        _material.SetShaderParameter("ball_tex", GD.Load<Texture2D>($"res://Kakarot/Images/UI/kakarot_dragon_ball_{name}.png"));
+        _material.SetShaderParameter("ball_tex", GD.Load<Texture2D>($"res://Kakarot/Images/UI/kakarot_dragon_ball_{name}_stars.png"));
         _material.SetShaderParameter("dragon_aspect", (float)dragon.GetWidth() / dragon.GetHeight());
         _material.SetShaderParameter("aspect", room.Size.X / room.Size.Y);
         _material.SetShaderParameter("glow_color", set switch
