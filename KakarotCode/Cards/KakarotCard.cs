@@ -5,7 +5,6 @@ using BaseLib.Abstracts;
 using BaseLib.Extensions;
 using BaseLib.Utils;
 using Godot;
-using KakarotMod.KakarotCode.Cards.Token;
 using KakarotMod.KakarotCode.Extensions;
 using KakarotMod.KakarotCode.Wild;
 using MegaCrit.Sts2.Core.Helpers;
@@ -26,26 +25,6 @@ public abstract class KakarotCard(int cost, CardType type, CardRarity rarity, Ta
     private static readonly ConcurrentDictionary<string, string> BigPortraitPathCache = new();
 
     protected static IHoverTip WildKeywordHoverTip => HoverTipFactory.FromKeyword(KakarotWildKeyword.Wild);
-
-    protected override bool IsPlayable
-    {
-        get
-        {
-            if (!base.IsPlayable)
-            {
-                return false;
-            }
-
-            var hand = Owner?.PlayerCombatState?.Hand?.Cards;
-            if (hand == null || hand.Count == 0)
-            {
-                return true;
-            }
-
-            var hasOutOfControl = hand.Any(c => c is KakarotOutOfControl);
-            return !hasOutOfControl || this is KakarotOutOfControl;
-        }
-    }
 
     // Runtime Wild state is not included by the base canonical keyword list.
     public override IEnumerable<CardKeyword> CanonicalKeywords

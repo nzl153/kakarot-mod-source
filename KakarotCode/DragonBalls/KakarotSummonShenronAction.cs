@@ -28,7 +28,7 @@ public sealed class KakarotSummonShenronAction(Player player) : GameAction
         if (relic.CanSummon)
         {
             Logger.Info($"Player {player.NetId} summoned Shenron: {relic.SelectedSet}");
-            _fx = KakarotShenronSummonFx.Start(relic.SelectedSet);
+            _fx = KakarotShenronSummonFx.Start(relic.SelectedSet, player.Creature);
             try
             {
                 if (_fx != null)

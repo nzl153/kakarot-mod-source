@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes;
+using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Nodes.Vfx.Utilities;
 using KakarotMod.KakarotCode.Extensions;
@@ -27,8 +28,9 @@ public static partial class KakarotCombatPresentation
 
     private const string SpiritBombThrowPosePath = "res://Kakarot/Images/Charui/kakarot_combat_model_spirit_bomb_throw_pose.png";
 
-    // 元气弹演出：聚 → 成型 → 投掷 → 散。
-    // 汇聚过程是这一招的辨识度所在（"把大家的元气分给我"），静态球体浪费了这张牌。
+    // 球、元气、爆炸都在这个脚本里，时间轴和下面几个常量一致。
+    private const string SpiritBombFxPath = "res://Kakarot/Fx/spirit_bomb/spirit_bomb.gd";
+
     private const int SpiritBombMoteCount = 22;
 
     private const float SpiritBombGatherSeconds = 1.05f;
@@ -77,36 +79,21 @@ public static partial class KakarotCombatPresentation
                 return;
             }
 
-            var target = ResolvePrimaryBeamTarget(player, cardPlay);
             if (cardPlay.Target != null)
             {
                 KakarotFormVisuals.RefreshFacingToTarget(player.Creature, cardPlay.Target);
             }
 
-            Vector2 impactWorld;
-            if (target == null || !TryGetCreatureChestWorld(target, out impactWorld))
+            float dir = staticModel.FlipH ? -1f : 1f;
+            float size = anchor.GlobalScale.Abs().Y;
+            var enemies = ResolveSpiritBombEnemies(player, anchor.GlobalPosition.X, dir);
+
+            // 砸在这排敌人正中间那个身上。
+            var impactWorld = anchor.GlobalPosition + new Vector2(820f * dir, -158f) * size;
+            if (enemies.Count > 0)
             {
-                float dirFallback = staticModel.FlipH ? -1f : 1f;
-                impactWorld = staticModel.GlobalPosition + new Vector2(420f * dirFallback, -40f);
+                impactWorld = enemies[enemies.Count / 2].Bounds.GetGlobalRect().GetCenter() + new Vector2(0f, -8f);
             }
-
-            // 球在举手的悟空头顶成型，而不是敌人头顶。
-            var gatherWorld = staticModel.GlobalPosition + new Vector2(0f, -380f);
-
-            var holder = new Node2D { Name = "KakarotSpiritBombFx", ZIndex = 30 };
-            anchor.AddChild(holder);
-            holder.GlobalScale = Vector2.One;
-            holder.GlobalPosition = gatherWorld;
-
-            var glow = CreateRadialGlowSprite(0.55f, 0f);
-            glow.Scale = new Vector2(0.06f, 0.06f);
-            holder.AddChild(glow);
-
-            var core = CreateRadialGlowSprite(0.95f, 0f);
-            core.Scale = new Vector2(0.03f, 0.03f);
-            holder.AddChild(core);
-
-            SpawnSpiritBombMotes(anchor, gatherWorld);
 
             // 举手贯穿「汇聚+成型」，投掷瞬间换成下挥，整段结束才复原成站姿。
             const float spiritBombPoseSeconds =
@@ -114,58 +101,44 @@ public static partial class KakarotCombatPresentation
                 + SpiritBombFlightSeconds + SpiritBombAftermathSeconds;
             TrySwapToPose(player.Creature, staticModel, SpiritBombRaisePosePath, spiritBombPoseSeconds);
 
-            var tween = holder.CreateTween();
-            tween.SetParallel(false);
-            tween.SetPauseMode(Tween.TweenPauseMode.Process);
-
-            // ① 汇聚：球随着元气飞入而长大
-            tween.TweenProperty(glow, "scale", new Vector2(4.5f, 4.5f), SpiritBombGatherSeconds)
-                .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.In);
-            tween.Parallel().TweenProperty(core, "scale", new Vector2(2.5f, 2.5f), SpiritBombGatherSeconds)
-                .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.In);
-
-            // ② 后仰再前甩，球跟着手走
-            float dir = staticModel.FlipH ? -1f : 1f;
-            tween.TweenCallback(Callable.From(() => PlaySpiritBombThrowMotion(player.Creature, staticModel)));
-            tween.TweenProperty(holder, "global_position", gatherWorld + new Vector2(-40f * dir, -4f), SpiritBombWindupSeconds)
-                .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.Out);
-            var releaseWorld = gatherWorld + new Vector2(64f * dir, 14f);
-            tween.TweenProperty(holder, "global_position", releaseWorld, SpiritBombSweepSeconds)
-                .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
-
-            // ③ 投掷：和推掌同一帧出手，起步就有速度
-            tween.TweenCallback(Callable.From(() =>
+            var fx = (Node2D)GD.Load<GDScript>(SpiritBombFxPath).New();
+            anchor.AddChild(fx);
+            fx.Connect("landed", Callable.From(() =>
             {
-                holder.GlobalRotation = (impactWorld - releaseWorld).Angle();
-                holder.GlobalScale = new Vector2(1.14f, 0.92f);
-            }));
-            tween.TweenMethod(
-                Callable.From<float>(p => holder.GlobalPosition = releaseWorld.Lerp(impactWorld, Mathf.Pow(p, 1.3f))),
-                0f,
-                1f,
-                SpiritBombFlightSeconds);
-
-            // ④ 扩散
-            tween.TweenCallback(Callable.From(() =>
-            {
-                // 音效跟着落点走，不再跟出拳那一下绑定。
                 PlaySfx(visualsRoot, SpiritBombSfxNodeName, HitSfxPath, -2f, true);
-                PlayImpactFeedback(ShakeStrength.Strong, ShakeDuration.Normal, hitStop: true);
-                SpawnRadialBurst(anchor, impactWorld, 7.0f, 0.5f);
+                PlayImpactFeedback(ShakeStrength.Weak, ShakeDuration.Short, hitStop: false);
             }));
-            tween.TweenInterval(SpiritBombAftermathSeconds);
-            tween.TweenCallback(Callable.From(() =>
-            {
-                if (GodotObject.IsInstanceValid(holder))
-                {
-                    holder.QueueFree();
-                }
-            }));
+            fx.Connect("burst", Callable.From(() => PlayImpactFeedback(ShakeStrength.Medium, ShakeDuration.Short, hitStop: true)));
+            fx.Call("play",
+                staticModel.GlobalPosition + new Vector2(0f, -380f * size),
+                impactWorld,
+                anchor.GlobalPosition.Y,
+                dir,
+                size,
+                staticModel,
+                new Godot.Collections.Array(enemies.Select(visuals => Variant.From(visuals))),
+                NCombatRoom.Instance.BackCombatVfxContainer,
+                Callable.From(() => PlaySpiritBombThrowMotion(player.Creature, staticModel)));
         }
         catch (Exception ex)
         {
             GD.PrintErr($"[Kakarot][Vfx] Spirit bomb failed: {ex}");
         }
+    }
+
+    internal static void WarmUpSpiritBomb(Node host) => GD.Load<GDScript>(SpiritBombFxPath).Call("warm_up", host);
+
+    // 面前的敌人，从左到右；被夹击时不把身后的算进爆炸范围。
+    private static List<NCreatureVisuals> ResolveSpiritBombEnemies(Player player, float selfX, float dir)
+    {
+        var room = NCombatRoom.Instance;
+        var all = player.Creature.CombatState.HittableEnemies
+            .Select(enemy => room.GetCreatureNode(enemy)?.Visuals)
+            .Where(visuals => visuals != null)
+            .OrderBy(visuals => visuals.GlobalPosition.X)
+            .ToList();
+        var ahead = all.Where(visuals => (visuals.GlobalPosition.X - selfX) * dir > 0f).ToList();
+        return ahead.Count > 0 ? ahead : all;
     }
 
     // 举手图和推掌图之间没有中间帧：绕脚底后仰→前甩，甩到最前那一帧硬切推掌图，

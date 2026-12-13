@@ -47,6 +47,14 @@ public static partial class KakarotCombatPresentation
             ["KAKAROTMOD-KAKAROT_TENFOLD_KAMEHAMEHA"] = (new Color(1.0f, 0.12f, 0.05f), new Color(1.0f, 0.75f, 0.45f)),
         };
 
+    // 红光叠不出多少白，同样的画布白芯会细三成，加粗补回来。
+    private static float KamehamehaThicknessScale(string cardEntryId) => cardEntryId.ToUpperInvariant() switch
+    {
+        "KAKAROTMOD-KAKAROT_TENFOLD_KAMEHAMEHA" => 1.35f,
+        DaimaBreakthroughKamehamehaId => 1.1f,
+        _ => 1f,
+    };
+
     private const float KamehamehaPoseDurationSeconds = 0.55f;
 
     private const float KamehamehaPoseScaleMultiplier = 1.12f;
@@ -295,7 +303,7 @@ public static partial class KakarotCombatPresentation
                 }
 
                 spawned = TryPlayKamehamehaBeamShader(anchor, beamOriginWorld, beamEndWorld, palette.Beam, palette.Core,
-                    isBreakthrough ? 1.1f : 1f);
+                    KamehamehaThicknessScale(beamEntry));
             }
 
             if (!spawned && ResourceLoader.Exists(KamehamehaBeamTexturePath))

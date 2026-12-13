@@ -66,7 +66,5 @@ public class KakarotReturnToOrigin() : KakarotCard(0, CardType.Skill, CardRarity
         KakarotWildHelper.UpgradeAllWildCardsInCombat(Owner);
 
         KakarotFormVisuals.Refresh(creature);
-
-        await CardCmd.Exhaust(choiceContext, this, causedByEthereal: false, skipVisuals: false);
     }
 }

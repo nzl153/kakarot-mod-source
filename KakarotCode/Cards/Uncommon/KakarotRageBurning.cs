@@ -23,29 +23,7 @@ public class KakarotRageBurning() : KakarotCard(0, CardType.Skill, CardRarity.Un
     {
         await PowerCmd.Apply<StrengthPower>(choiceContext, Owner.Creature, DynamicVars["Strength"].BaseValue, Owner.Creature, this);
 
-        var drawPile = Owner.PlayerCombatState.DrawPile;
-        if (drawPile.Cards.Count > 0)
-        {
-            var firstCandidate = drawPile.Cards[0];
-            var lastCandidate = drawPile.Cards[^1];
-            await CardPileCmd.AutoPlayFromDrawPile(choiceContext, Owner, 1, CardPilePosition.Top, false);
-
-            // Draw-pile internal order can vary by engine version; detect which "top" candidate actually got played.
-            CardModel playedTopCard = null;
-            if (firstCandidate?.Pile?.Type != PileType.Draw)
-            {
-                playedTopCard = firstCandidate;
-            }
-            else if (lastCandidate?.Pile?.Type != PileType.Draw)
-            {
-                playedTopCard = lastCandidate;
-            }
-
-            if (playedTopCard?.Pile != null)
-            {
-                await CardCmd.Exhaust(choiceContext, playedTopCard);
-            }
-        }
+        await CardPileCmd.AutoPlayFromDrawPile(choiceContext, Owner, 1, CardPilePosition.Top, forceExhaust: true);
     }
 
     protected override void OnUpgrade()

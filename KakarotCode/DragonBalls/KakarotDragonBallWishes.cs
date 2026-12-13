@@ -1,6 +1,6 @@
 using KakarotMod.KakarotCode.Cards.Curse;
 using KakarotMod.KakarotCode.Cards.Token;
-using KakarotMod.KakarotCode.Encounters;
+using KakarotMod.KakarotCode.Extensions;
 using KakarotMod.KakarotCode.Powers;
 using KakarotMod.KakarotCode.Relics;
 using KakarotMod.KakarotCode.Wild;
@@ -60,8 +60,7 @@ internal static class KakarotDragonBallWishes
             _ => throw new InvalidOperationException($"No Dragon Ball set selected: {relic.SelectedSet}"),
         };
 
-        if (player.RunState.CurrentRoom is CombatRoom room
-            && (room.RoomType == RoomType.Boss || room.Encounter is FriezaBossEncounter))
+        if (player.RunState.CurrentRoom is CombatRoom room && room.IsBossFight())
         {
             options.RemoveAll(card => card is KakarotWishEarthSlay);
         }

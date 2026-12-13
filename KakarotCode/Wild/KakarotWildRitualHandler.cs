@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using BaseLib.Abstracts;
 using KakarotMod.KakarotCode.Cards.Ancient;
+using KakarotMod.KakarotCode.Daima;
 using KakarotMod.KakarotCode.Powers;
 using KakarotCharacter = KakarotMod.KakarotCode.Characters.Kakarot;
 using MegaCrit.Sts2.Core.Commands;
@@ -35,12 +36,7 @@ internal static class KakarotWildRitualHandler
         }
 
         var creature = player.Creature;
-        if (creature == null)
-        {
-            return;
-        }
-
-        if (creature.HasPower<KakarotSuperSaiyan4Power>() || HasPendingReturnToOrigin(player))
+        if (KakarotDaima.IsActive(creature) || creature.HasPower<KakarotSuperSaiyan4Power>() || HasPendingReturnToOrigin(player))
         {
             return;
         }

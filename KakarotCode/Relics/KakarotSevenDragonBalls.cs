@@ -1,6 +1,5 @@
 #nullable enable
 using KakarotMod.KakarotCode.DragonBalls;
-using KakarotMod.KakarotCode.Encounters;
 using KakarotMod.KakarotCode.Extensions;
 using KakarotMod.KakarotCode.Cards.Token;
 using MegaCrit.Sts2.Core.Commands;
@@ -166,6 +165,11 @@ public sealed class KakarotSevenDragonBalls : KakarotRelic
     public override Task BeforeCombatStart()
     {
         RequestPending = false;
+        if (BallCount == KakarotDragonBallRules.RequiredBalls && !HasWished)
+        {
+            KakarotShenronSummonFx.WarmUp(SelectedSet);
+        }
+
         return EnsureAllSetsSelected();
     }
 
@@ -225,7 +229,7 @@ public sealed class KakarotSevenDragonBalls : KakarotRelic
         }
 
         bool drops;
-        if (room.RoomType is RoomType.Elite or RoomType.Boss || room.Encounter is FriezaBossEncounter)
+        if (room.RoomType == RoomType.Elite || room.IsBossFight())
         {
             drops = true;
         }
@@ -270,6 +274,10 @@ public sealed class KakarotSevenDragonBalls : KakarotRelic
         }
 
         SavedBallCount = count;
+        if (count == KakarotDragonBallRules.RequiredBalls)
+        {
+            KakarotShenronSummonFx.WarmUp(SelectedSet);
+        }
     }
 
     public void CollectBall()

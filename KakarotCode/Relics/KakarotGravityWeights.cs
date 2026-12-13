@@ -155,7 +155,7 @@ public sealed class KakarotGravityWeights : KakarotRelic
         }
 
         Flash();
-        await CreatureCmd.GainMaxHp(Owner.Creature, room.RoomType is RoomType.Elite or RoomType.Boss ? 2 : 1);
+        await CreatureCmd.GainMaxHp(Owner.Creature, room.RoomType == RoomType.Elite || room.IsBossFight() ? 2 : 1);
     }
 
     public override Task AfterCombatEnd(CombatRoom room)

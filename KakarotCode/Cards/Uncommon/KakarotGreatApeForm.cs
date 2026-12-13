@@ -31,7 +31,7 @@ public class KakarotGreatApeForm() : KakarotCard(2, CardType.Skill, CardRarity.U
         await KakarotWildHelper.GrantWildToSelectedHandCardsAsync(choiceContext, Owner, this, (int)DynamicVars["WildPicks"].BaseValue);
 
         var outOfControl = CombatState.CreateCard<KakarotOutOfControl>(Owner);
-        await CardPileCmd.AddGeneratedCardToCombat(outOfControl, PileType.Draw, Owner);
+        await CardPileCmd.AddGeneratedCardToCombat(outOfControl, PileType.Draw, Owner, CardPilePosition.Random);
         var outOfControlDiscard = CombatState.CreateCard<KakarotOutOfControl>(Owner);
         await CardPileCmd.AddGeneratedCardToCombat(outOfControlDiscard, PileType.Discard, Owner);
     }

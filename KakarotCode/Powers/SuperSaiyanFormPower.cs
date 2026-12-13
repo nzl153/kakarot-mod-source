@@ -102,7 +102,7 @@ public sealed class SuperSaiyanFormPower : KakarotPower
 
     public override async Task AfterSideTurnStart(CombatSide side, System.Collections.Generic.IReadOnlyList<MegaCrit.Sts2.Core.Entities.Creatures.Creature> participants, MegaCrit.Sts2.Core.Combat.ICombatState combatState)
     {
-        if (side != Owner.Side || Owner.Player == null)
+        if (side != Owner.Side || !participants.Contains(Owner) || Owner.Player == null)
         {
             return;
         }
@@ -172,7 +172,7 @@ public sealed class SuperSaiyanFormPower : KakarotPower
                 var leak = cs != null
                     ? cs.CreateCard<KakarotKiLeak>(player)
                     : CombatState.CreateCard<KakarotKiLeak>(player);
-                await CardPileCmd.AddGeneratedCardToCombat(leak, PileType.Draw, player);
+                await CardPileCmd.AddGeneratedCardToCombat(leak, PileType.Draw, player, CardPilePosition.Random);
             }
 
             await CardPileCmd.Draw(choiceContext, 1, player);

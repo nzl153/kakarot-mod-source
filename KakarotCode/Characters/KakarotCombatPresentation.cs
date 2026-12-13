@@ -230,7 +230,7 @@ public static partial class KakarotCombatPresentation
                             player.Creature,
                             staticModel,
                             KakarotFormVisuals.ResolveAttackPosePath(player.Creature),
-                            0.42f);
+                            DragonFistPoseSeconds);
                         TryPlayDragonFistVfx(player, cardPlay, visualsRoot, staticModel);
                     }
                 }
@@ -250,6 +250,11 @@ public static partial class KakarotCombatPresentation
                     PlaySfx(visualsRoot, AttackSfxNodeName, AttackSfxPath, -4f, true);
                     // Keep the attack pose active across the full multi-hit lunge.
                     var attackPoseDuration = 0.14f * Math.Clamp(repeatCount, 1, 5) + 0.12f;
+                    if (!string.IsNullOrWhiteSpace(cardEntryId) && ShenronWishDragonCardIds.Contains(cardEntryId))
+                    {
+                        attackPoseDuration = DragonFistPoseSeconds;
+                    }
+
                     TrySwapToPose(player.Creature, staticModel, KakarotFormVisuals.ResolveAttackPosePath(player.Creature), attackPoseDuration);
                     ScheduleMeleeImpactFx(staticModel, visualsRoot, player, cardPlay, repeatCount);
                     TryPlayStrikeImpact(player, cardPlay, cardEntryId, visualsRoot, staticModel, Math.Clamp(repeatCount, 1, 5));
@@ -262,7 +267,7 @@ public static partial class KakarotCombatPresentation
 
                     if (!string.IsNullOrWhiteSpace(cardEntryId) && ShenronWishDragonCardIds.Contains(cardEntryId))
                     {
-                        TryPlayDragonFistVfx(player, cardPlay, visualsRoot, staticModel, ShenronWishDragonTint);
+                        TryPlayDragonFistVfx(player, cardPlay, visualsRoot, staticModel, jade: true);
                     }
 
                 }
@@ -291,8 +296,8 @@ public static partial class KakarotCombatPresentation
                     KakarotFormVisuals.RefreshFacing(player.Creature);
                 }
 
-                TrySwapToPose(player.Creature, staticModel, KakarotFormVisuals.ResolveAttackPosePath(player.Creature), 0.42f);
-                TryPlayDragonFistVfx(player, cardPlay, visualsRoot, staticModel, ShenronWishDragonTint);
+                TrySwapToPose(player.Creature, staticModel, KakarotFormVisuals.ResolveAttackPosePath(player.Creature), DragonFistPoseSeconds);
+                TryPlayDragonFistVfx(player, cardPlay, visualsRoot, staticModel, jade: true);
             }
 
             if (string.Equals(cardEntryId, SolarFistCardId, StringComparison.OrdinalIgnoreCase))

@@ -15,7 +15,7 @@ namespace KakarotMod.KakarotCode.Cards.Token;
 
 public class KakarotTenfoldKamehameha() : KakarotCard(2, CardType.Attack, CardRarity.Token, TargetType.AllEnemies)
 {
-    private bool _adjacentWildReady;
+    private bool _wildNeighborsOnPlay;
 
     public override int CanonicalStarCost => 2;
 
@@ -29,25 +29,29 @@ public class KakarotTenfoldKamehameha() : KakarotCard(2, CardType.Attack, CardRa
 
     protected override IEnumerable<IHoverTip> ExtraHoverTips => [WildKeywordHoverTip];
 
-    protected override bool IsPlayable
-    {
-        get
-        {
-            _adjacentWildReady = TryWildHandNeighbors();
-            return base.IsPlayable && Owner?.Creature.GetPower<KakarotSuperSaiyan4Power>() != null;
-        }
-    }
+    protected override bool IsPlayable =>
+        base.IsPlayable && Owner.Creature.HasPower<KakarotSuperSaiyan4Power>();
 
-    protected override bool ShouldGlowGoldInternal => _adjacentWildReady;
+    protected override bool ShouldGlowGoldInternal => HasWildNeighbors();
+
+    // 两版手动出牌即使耗能为 0 也会走这里，此时牌还在手中。
+    public override Task AfterEnergySpent(CardModel card, int amount)
+    {
+        if (card == this)
+        {
+            _wildNeighborsOnPlay = HasWildNeighbors();
+        }
+
+        return Task.CompletedTask;
+    }
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        bool repeat = _adjacentWildReady || TryWildHandNeighbors();
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromKakarotCard(this, cardPlay).TargetingAllOpponents(CombatState)
             .WithHitVfxNode(KakarotCombatPresentation.KiHit(KiHitStyle.Palm, 1.35f))
             .Execute(choiceContext);
 
-        if (repeat)
+        if (!cardPlay.IsAutoPlay && _wildNeighborsOnPlay)
         {
             await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromKakarotCard(this, cardPlay).TargetingAllOpponents(CombatState)
                 .WithHitVfxNode(KakarotCombatPresentation.KiHit(KiHitStyle.Palm, 1.35f))
@@ -55,25 +59,18 @@ public class KakarotTenfoldKamehameha() : KakarotCard(2, CardType.Attack, CardRa
         }
     }
 
-    private bool TryWildHandNeighbors()
+    private bool HasWildNeighbors()
     {
         var hand = Owner.PlayerCombatState.Hand.Cards;
-        var i = -1;
-        for (var j = 0; j < hand.Count; j++)
+        for (var i = 1; i < hand.Count - 1; i++)
         {
-            if (ReferenceEquals(hand[j], this))
+            if (hand[i] == this)
             {
-                i = j;
-                break;
+                return KakarotWildHelper.HasWild(hand[i - 1]) && KakarotWildHelper.HasWild(hand[i + 1]);
             }
         }
 
-        if (i <= 0 || i >= hand.Count - 1)
-        {
-            return false;
-        }
-
-        return KakarotWildHelper.HasWild(hand[i - 1]) && KakarotWildHelper.HasWild(hand[i + 1]);
+        return false;
     }
 
     protected override void OnUpgrade()

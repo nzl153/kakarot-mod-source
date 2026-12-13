@@ -14,6 +14,10 @@ public class KakarotOutOfControl() : KakarotCard(1, CardType.Status, CardRarity.
 
     public override bool CanBeGeneratedByModifiers => false;
 
+    public override bool ShouldPlay(CardModel card, AutoPlayType autoPlayType) =>
+        autoPlayType != AutoPlayType.None || card.Owner != Owner || card is KakarotOutOfControl
+        || Pile?.Type != PileType.Hand;
+
     protected override Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay) => Task.CompletedTask;
 
 #if STS2_V109

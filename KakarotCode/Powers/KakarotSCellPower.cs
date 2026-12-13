@@ -1,4 +1,5 @@
 using KakarotMod.KakarotCode.Cards.Token;
+using KakarotMod.KakarotCode.Daima;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -64,7 +65,8 @@ public sealed class KakarotSCellPower : KakarotPower
         power.Configure(next);
         await PowerCmd.Apply(choiceContext, power, creature, next, creature, cardSource);
 
-        if (current < TransformCardCellThreshold && next >= TransformCardCellThreshold && creature.CombatState != null)
+        if (current < TransformCardCellThreshold && next >= TransformCardCellThreshold
+            && creature.CombatState != null && !KakarotDaima.IsActive(creature))
         {
             var card = creature.CombatState.CreateCard<KakarotSuperSaiyanTransform>(player);
             await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, player);

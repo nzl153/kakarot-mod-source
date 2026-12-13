@@ -93,7 +93,7 @@ public sealed class KakarotDaimaSs3Power : KakarotDaimaStagePower
 
     public override async Task AfterSideTurnStart(CombatSide side, IReadOnlyList<Creature> participants, ICombatState combatState)
     {
-        if (side == Owner.Side && Owner.Player != null)
+        if (side == Owner.Side && participants.Contains(Owner) && Owner.Player != null)
         {
             Flash();
             await PlayerCmd.GainStars(1m, Owner.Player);
@@ -109,7 +109,7 @@ public sealed class KakarotDaimaSs4KidPower : KakarotDaimaStagePower
 
     public override async Task AfterSideTurnStart(CombatSide side, IReadOnlyList<Creature> participants, ICombatState combatState)
     {
-        if (side == Owner.Side && Owner.Player != null)
+        if (side == Owner.Side && participants.Contains(Owner) && Owner.Player != null)
         {
             Flash();
             await PlayerCmd.GainStars(1m, Owner.Player);
@@ -146,7 +146,7 @@ public sealed class KakarotDaimaSs4Power : KakarotDaimaStagePower
 
     public override async Task AfterSideTurnStart(CombatSide side, IReadOnlyList<Creature> participants, ICombatState combatState)
     {
-        if (side == Owner.Side)
+        if (side == Owner.Side && participants.Contains(Owner))
         {
             Flash();
             await KakarotPowerCmd.Apply<VigorPower>(Owner, VigorPerTurn, Owner, null);

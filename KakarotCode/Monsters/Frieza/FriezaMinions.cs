@@ -190,15 +190,9 @@ public sealed class FriezaRecoome : FriezaMinionBase
         return new MonsterMoveStateMachine([bomber, charge, heavy, _heavyBroken], bomber);
     }
 
-    public override async Task AfterDamageReceivedLate(
-        PlayerChoiceContext choiceContext,
-        Creature target,
-        DamageResult result,
-        ValueProp props,
-        Creature? dealer,
-        CardModel? cardSource)
+    public override async Task AfterBlockBroken(PlayerChoiceContext choiceContext, Creature target, Creature? breaker)
     {
-        if (target != Creature || !result.WasBlockBroken || !Creature.HasPower<FriezaRecoomeChargePower>())
+        if (target != Creature || !Creature.HasPower<FriezaRecoomeChargePower>())
         {
             return;
         }
