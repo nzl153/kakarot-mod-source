@@ -47,6 +47,15 @@ dotnet build KakarotMod.csproj -c ExportRelease -p:Sts2Beta=true -p:DeployKakaro
 
 由于此仓库不分发资源包，完整的游戏内测试需要本机已安装正式发布的 Mod 资源。
 
+### 从哪看起
+
+想照着学做自己的角色，可以从这几处看：
+
+- **第一张牌**：[`KakarotStrike.cs`](KakarotCode/Cards/Basic/KakarotStrike.cs)，最简单的一张攻击牌，其他牌都在 [`Cards`](KakarotCode/Cards) 下。
+- **角色定义**：[`Kakarot.cs`](KakarotCode/Characters/Kakarot.cs)，卡池、遗物池、药水池和模型场景都在这里指定。
+- **切换形态的模型**：[`KakarotFormVisuals.cs`](KakarotCode/Characters/KakarotFormVisuals.cs) 的 `Refresh()`。每个形态是一张 PNG，变身时换贴图。所有图的画布尺寸要一致，否则切换时角色会跳。
+- **变身特效**：[`KakarotTransformFx.cs`](KakarotCode/Characters/Fx/KakarotTransformFx.cs)，只管表现，不影响数值。
+
 ### 贡献
 
 欢迎提交翻译、可复现的 Bug 修复、兼容性改进和测试结果。请先阅读 CONTRIBUTING.md（中文）。
@@ -99,6 +108,17 @@ dotnet build KakarotMod.csproj -c ExportRelease -p:Sts2Beta=true -p:DeployKakaro
 `-p:Sts2Beta=true` defines the `STS2_BETA` compilation symbol and switches to the beta API call paths; omitting it builds for release. You may also pass the game directory explicitly with `-p:Sts2GameRoot='<game install directory>'`. Build output is gitignored and should not be committed.
 
 Because this repository does not distribute the asset bundle, full in-game testing requires the released mod's assets to be installed locally.
+
+### Where to start
+
+If you want to learn from this code to make your own character:
+
+- **Your first card**: [`KakarotStrike.cs`](KakarotCode/Cards/Basic/KakarotStrike.cs) is the simplest attack card. The rest are under [`Cards`](KakarotCode/Cards).
+- **Character definition**: [`Kakarot.cs`](KakarotCode/Characters/Kakarot.cs) sets the card, relic and potion pools and the model scene.
+- **Changing models between forms**: see `Refresh()` in [`KakarotFormVisuals.cs`](KakarotCode/Characters/KakarotFormVisuals.cs). Each form is a single PNG, and transforming swaps the texture. Keep every PNG on the same canvas size, or the character will jump when changing form.
+- **Transformation effects**: [`KakarotTransformFx.cs`](KakarotCode/Characters/Fx/KakarotTransformFx.cs). Purely visual, with no effect on gameplay.
+
+Most code comments are in Chinese. AI tools translate and explain them well.
 
 ### Contributing
 
